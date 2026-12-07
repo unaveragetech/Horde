@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horde</title>
+<meta name="description" content="Horde is an Android app. Download the APK, install it, and update in place.">
+<meta name="theme-color" content="#3b82f6">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="kicker">Android app</span>
+    <h1>Horde</h1>
+    <p class="lead">Learn and play Magic: The Gathering Commander against three AI opponents</p>
+    <div class="btns">
+      <a class="btn primary" id="dl" href="install.html#download">Download for Android</a>
+      <a class="btn" href="features.html">See what it does</a>
+    </div>
+    <small id="sub" style="color:var(--muted)">Android 8.0 or newer. Installs over the old version and keeps your data.</small>
+  </div>
+
+  <section>
+    <p class="lead" style="margin-top:0">Horde is an Android app. Download the APK, install it, and update in place.</p>
+  </section>
+
+  <section>
+    <span class="kicker">Highlights</span>
+    <div class="grid" id="features"></div>
+  </section>
+
+  <section>
+    <span class="kicker">Latest release</span>
+    <div id="latest" class="rel"><div class="md"><p>Loading...</p></div></div>
+  </section>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="site.js"></script>
+<script>
+(function () {
+  var S = window.Site;
+  S.ready.then(function (site) {
+    document.getElementById("features").innerHTML = (site.features || []).slice(0, 6).map(function (f) {
+      return '<div class="card"><div class="ic">' + S.esc(f.icon || "") + "</div><h3>" + S.esc(f.title) + "</h3><p>" + S.esc(f.text) + "</p></div>";
+    }).join("");
+  });
+  S.releases().then(function (list) {
+    var r = list[0], box = document.getElementById("latest");
+    if (!r) { box.innerHTML = '<div class="md"><p>No release has been published yet.</p></div>'; return; }
+    document.getElementById("dl").href = r.download;
+    document.getElementById("dl").textContent = "Download v" + r.version + " (" + S.fmtSize(r.size) + ")";
+    box.innerHTML = '<header><h2>Version ' + S.esc(r.version) + '</h2><span class="meta">' + (r.date ? S.fmtDate(r.date) : "") + '</span></header><div class="md">' + S.md(r.notes) + '</div><div class="files"><a class="btn small primary" href="' + r.download + '">Download APK</a><a class="btn small" href="changelog.html">Full changelog</a></div>';
+  }).catch(function () { document.getElementById("latest").innerHTML = '<div class="md"><p>Couldn\'t load the release list.</p></div>'; });
+})();
+</script>
+<p style="max-width:760px;margin:16px auto;padding:0 16px;font-size:13px;opacity:.75">Horde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy;Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.</p>
+</body>
+</html>

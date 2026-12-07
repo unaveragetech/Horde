@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Horde</title>
+<meta name="description" content="About Horde, privacy and where to get help.">
+<meta name="theme-color" content="#3b82f6">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="kicker">About</span>
+    <h1>About Horde</h1>
+    <p class="lead">Horde is an Android app. Download the APK, install it, and update in place.</p>
+  </div>
+
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <p id="privacy-text">EDIT ME: say what data the app collects, where it is stored and what the app sends over the network. If it collects nothing, say so plainly. This text can also be set with <code>site.privacy</code> in apkship.json.</p>
+  </section>
+
+  <section>
+    <h2>Help and feedback</h2>
+    <p>Found a problem or have an idea? <a id="issues" href="#">Open an issue on GitHub</a>. Every release and its notes are on the <a id="releases" href="#">releases page</a>.</p>
+  </section>
+
+  <section>
+    <h2>How releases are made</h2>
+    <p>Each release is built, checked against the app's signing key and published to GitHub together with a SHA-256 checksum. This site and the app's update check read the same <a href="releases.json">releases.json</a>.</p>
+  </section>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="site.js"></script>
+<script>
+window.Site.ready.then(function (site) {
+  document.getElementById("issues").href = site.repo + "/issues";
+  document.getElementById("releases").href = site.repo + "/releases";
+  if (site.privacy) document.getElementById("privacy-text").textContent = site.privacy;
+});
+</script>
+<p style="max-width:760px;margin:16px auto;padding:0 16px;font-size:13px;opacity:.75">Horde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy;Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.</p>
+</body>
+</html>

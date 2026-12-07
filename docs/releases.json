@@ -1,0 +1,19 @@
+{
+  "app": "Horde",
+  "site": "https://unaveragetech.github.io/Horde/",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "versionCode": 1,
+      "tag": "v0.1.0",
+      "date": "2026-12-07T18:36:46Z",
+      "apk": "Horde-v0.1.0.apk",
+      "size": 156143279,
+      "sha256": "bcaffd3670f30b5088bd3d5d52fde730e72121427cb3662ddf2e26cf61cfa1fe",
+      "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.0",
+      "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.0/Horde-v0.1.0.apk",
+      "notes": "## Horde 0.1.0: first Android beta\n\n- Four-player Commander on the XMage rules engine, running entirely on your phone\n- Coach and tutor: every option explained, with warnings before costly mistakes\n- Hands-on lesson, screen tour and a searchable rules reference\n- 27 community-sourced decks, card research and a guided deck builder with partner commanders\n- Watch four AIs play, with an optional running scoreboard\n- Sound: effects for every game action, music that follows the mood of the game and table ambience, each with its own volume\n- Phone layout: press and hold a card to read it\n\nBeta: Android 10 or newer. The first start takes a while as cards are unpacked. Strong AI settings are slow and use a lot of memory. Card images need an internet connection.\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
+      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+    }
+  ]
+}
