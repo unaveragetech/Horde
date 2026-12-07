@@ -12,13 +12,18 @@
 <div id="site-header"></div>
 <main>
 <div class="wrap">
-  <div class="pagehead">
+<div class="pagehead">
     <span class="kicker">Features</span>
     <h1>What Horde does</h1>
-    <p class="lead">Horde is an Android app. Download the APK, install it, and update in place.</p>
+    <p class="lead">A rules-enforced Commander table built for people who are still learning.</p>
   </div>
-  <section><div class="grid" id="features"></div></section>
-  <p style="color:var(--muted)">This page is built from <code>site.features</code> in <code>apkship.json</code>. For a longer, hand-written page, edit <code>features.html</code> directly: the tool never overwrites it.</p>
+  <section class="split">
+    <div>
+<div class="grid"><div class="card"><h3>Real rules</h3><p>The XMage engine handles the stack, layers, combat, commander tax and commander damage.</p></div><div class="card"><h3>Coach and tutor</h3><p>Each option is explained, with its trade-offs. "Why / why not" on any choice.</p></div><div class="card"><h3>Lessons and reference</h3><p>A hands-on lesson, a tour of the screen and a searchable rules reference.</p></div><div class="card"><h3>Decks</h3><p>Community-sourced decks, card research and a guided builder, including partner commanders.</p></div><div class="card"><h3>Watch mode</h3><p>Let four AIs play and follow along, with a running scoreboard.</p></div><div class="card"><h3>Sound</h3><p>Effects for game actions, music that follows the mood of the game and table ambience, each with its own volume.</p></div></div>
+    </div>
+    <img class="shot phone" src="img/phone.png" alt="Horde on a phone: the board, your hand and the commander tracker">
+  </section>
+  <div id="features" hidden></div>
 </div>
 </main>
 <div id="site-footer"></div>
@@ -31,5 +36,6 @@ window.Site.ready.then(function (site) {
   }).join("") || "<p>No features listed yet.</p>";
 });
 </script>
+<p style="max-width:760px;margin:16px auto;padding:0 16px;font-size:13px;opacity:.75">Horde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy;Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.</p>
 </body>
 </html>

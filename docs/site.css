@@ -73,3 +73,11 @@ ol.steps { padding-left: 1.2em; } ol.steps li { margin: 0.5em 0; }
 footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; padding: 24px 0 40px; }
 footer .cols { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 footer .links { display: flex; flex-direction: column; gap: 6px; }
+
+/* screenshots */
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; }
+.split { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.shot.phone { max-width: 300px; margin: 0 auto; }
+@media (max-width: 720px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+footer .links a, #site-footer .links a { display: inline-block; margin-right: 14px; }

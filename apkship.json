@@ -4,6 +4,7 @@
     "tagline": "Learn and play Magic: The Gathering Commander against three AI opponents",
     "description": "Horde is an unofficial, free fan project: a rules-enforcing Commander table with a tutor, lessons and a deck builder. It runs on your phone using the XMage rules engine. Beta.",
     "fileName": "Horde",
+    "icon": "🃏",
     "themeColor": "#6ea8ff"
   },
   "github": {

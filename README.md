@@ -1,190 +1,65 @@
+# Horde
 
-<div align="center">
+**Learn and play Magic: The Gathering Commander against three AI opponents.**
 
-# 🎴 MTG Database Manager
+[**Download for Android**](https://github.com/unaveragetech/Horde/releases) · [Website](https://unaveragetech.github.io/Horde/) · [Install guide](https://unaveragetech.github.io/Horde/install.html) · [Report a problem](https://github.com/unaveragetech/Horde/issues)
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
-[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-green.svg)](https://www.sqlalchemy.org/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+![The Horde table: four players, the stack and the commander damage tracker](docs/img/table.png)
 
-*A powerful toolkit for managing, downloading, and viewing Magic: The Gathering card data with advanced features and AI-powered deck building.*
+## The idea
 
-[Features](#✨-features) • [Installation](#🚀-installation) • [Usage](#💫-usage) • [Documentation](#📖-documentation) • [Contributing](#🤝-contributing)
+Commander is a friendly four-player way to play Magic, and a hard one to learn: a 100-card deck, three opponents and a lot of rules. Horde gives you a table where the rules are enforced for you, three AI players to sit with, and a tutor that explains what is happening and why.
 
-![MTG Database Manager Demo](assets/demo.gif)
+## What changed
 
-</div>
+This repository started as a Magic card database manager. It is now mainly the Horde game:
 
-## ✨ Features
+- **Full rules** through the XMage engine: the stack, layers, combat, commander tax and commander damage
+- **Coach and tutor**: every option explained, with warnings before costly mistakes
+- **Learning tools**: a hands-on lesson, a screen tour and a searchable rules reference
+- **Decks**: community-sourced decks, card research and a guided deck builder with partner commanders
+- **Watch mode**: four AIs play while you follow along
+- **Sound**: effects for game actions, music that follows the game, and table ambience
+- **Android app** (beta): the whole game runs on the phone
 
-### 🔄 Data Management
-- **Multi-threaded Downloads**: Efficiently download MTGJSON files with concurrent processing
-- **Smart Caching**: Intelligent caching system for improved performance
-- **Version Control**: Track and manage database versions
-- **Automatic Updates**: Stay current with the latest MTGJSON releases
+The database manager is still here: see [Documentation/database_manager.md](Documentation/database_manager.md).
 
-### 🔍 Card Viewing
-- **Dual Interface System**:
-  - 📝 CLI viewer for quick searches and scripting
-  - 🖼️ GUI popup viewer with rich card details
-- **Advanced Search**:
-  - Filter by name, type, rarity, set, and more
-  - Regular expression support
-  - Color combination filtering
+## Play on Android
 
-### 🎮 Interactive Features
-- **Real-time Card Preview**:
-  - Dynamic mana symbol rendering
-  - Particle effects for mythic rares
-  - Smooth animations and transitions
-- **Keyboard Shortcuts**:
-  - Quick navigation
-  - Custom keybindings
-  - Clipboard integration
+Android 10 or newer. Download the APK from [Releases](https://github.com/unaveragetech/Horde/releases) and follow the [install guide](https://unaveragetech.github.io/Horde/install.html). It is a beta: strong AI settings are slow and use a lot of memory.
 
-### 🤖 AI-Powered Tools
-- **Deck Building Assistant**:
-  - Theme-based deck generation
-  - Card synergy analysis
-  - Format-specific recommendations
-- **Collection Management**:
-  - Inventory tracking
-  - Price monitoring
-  - Trade suggestions
+## Run on a computer
 
-## 🚀 Installation
+This is for developers. You need Python 3, JDK 17 or newer, Maven, and the XMage 1.4.63 jars installed in your local Maven repository (`~/.m2`). XMage is not included in this repository.
 
-### Prerequisites
-- Python 3.9 or higher
-- pip package manager
-- Git (for cloning)
-
-### Quick Start
 ```bash
-# Clone the repository
 git clone https://github.com/unaveragetech/Horde.git
 cd Horde
-
-# Create and activate virtual environment
-python -m venv .venv
-source .venv/bin/activate  # Unix
-# or
-.venv\Scripts\activate     # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Initialize database
-python mtgdb_manager.py manage-links fetch
-python mtgdb_manager.py db-manager init
+cd bridge && mvn -q package && cd ..
+python -m mtgengine.scryfall     # once: card text and rulings for the tutor
+python -m mtgengine.xmweb        # opens the table in your browser
 ```
 
-## 💫 Usage
+The first game builds a card database in `bridge/run/db`, which takes several minutes. Do not stop it part way.
 
-### 📥 Download Manager
-```bash
-# Download specific set
-python mtgdb_manager.py download --urls https://mtgjson.com/api/v5/DOM.json.zip --category Dominaria
+`python -m mtgengine.xmweb --human none` lets you watch four AIs.
 
-# Batch download from list
-python mtgdb_manager.py download --list-file sets.txt
-```
+A fresh clone uses sounds generated in the browser. The Android release also contains recordings from Pixabay, which are not stored here.
 
-### 🔎 Card Search
-```bash
-# CLI search
-python mtgdb_manager.py view --search "Dragon" --field type
+## Layout
 
-# Launch GUI viewer
-python mtgdb_manager.py popup --name "Black Lotus"
-```
+| Folder | Contents |
+|---|---|
+| `bridge/` | Java bridge to XMage, and the bundled decks |
+| `mtgengine/` | Python server, tutor, deck builder and web interface |
+| `android/` | Android app (Chaquopy) |
+| `docs/` | Website |
+| `tests/` | Tests: `python -m pytest tests/test_mtgengine.py tests/test_xmbridge.py` |
 
-### 🎲 Deck Building
-```bash
-# GUI deck builder
-python mtgdb_manager.py build-deck --gui
+More detail: [Documentation/mtg_engine.md](Documentation/mtg_engine.md).
 
-# AI-powered deck generation
-python mtgdb_manager.py build-deck --prompt "Modern Goblin tribal deck"
-```
+## Credits
 
-## 📖 Documentation
+Rules engine: [XMage](https://github.com/magefree/mage) (MIT licence). Card images and data: [Scryfall](https://scryfall.com/). Community decks: [Archidekt](https://archidekt.com/).
 
-### 📚 Command Reference
-| Command | Description | Example |
-|---------|-------------|---------|
-| `download` | Download MTGJSON files | `download --urls URL` |
-| `view` | CLI card viewer | `view --search "Bolt"` |
-| `popup` | GUI card viewer | `popup --name "Lotus"` |
-| `build-deck` | Deck builder | `build-deck --gui` |
-
-### 🎯 Advanced Usage
-- [Detailed Commands Guide](docs/COMMANDS.md)
-- [API Documentation](docs/API.md)
-- [Configuration Guide](docs/CONFIG.md)
-
-## 🛠️ Development
-
-### Project Structure
-```
-mtg-db-manager/
-├── src/
-│   ├── database/      # Database models and operations
-│   ├── downloaders/   # File download management
-│   ├── viewers/       # Card viewing interfaces
-│   └── utils/         # Helper functions
-├── tests/             # Test suite
-├── docs/              # Documentation
-└── assets/            # Images and resources
-```
-
-### Running Tests
-```bash
-pytest tests/
-```
-
-## 🤝 Contributing
-
-We welcome contributions! See our [Contributing Guide](CONTRIBUTING.md) for details.
-
-### Development Setup
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
-
-## 📜 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgements
-
-- [MTGJSON](https://mtgjson.com/) - Comprehensive MTG data
-- [SQLAlchemy](https://www.sqlalchemy.org/) - Database ORM
-- [Tkinter](https://docs.python.org/3/library/tkinter.html) - GUI framework
-- [tqdm](https://github.com/tqdm/tqdm) - Progress bars
-- [requests](https://docs.python-requests.org/) - HTTP client
-
-## 📬 Contact
-
-- **Issues**: [GitHub Issues](https://github.com/unaveragetech/Horde/issues)
-- **Email**: maintainer@example.com
-- **Twitter**: [@MTGDBManager](https://twitter.com/MTGDBManager)
-
----
-
-<div align="center">
-
-Made with ❤️ by [UnavergeTech](https://github.com/unaveragetech)
-
-</div>
-
-
-## Play Commander vs AI (mtgengine)
-
-A rules-enforcing 4-player Commander engine with async AI opponents and a tutor lives in `mtgengine/`.
-See [Documentation/mtg_engine.md](Documentation/mtg_engine.md).
-
-    python -m mtgengine.cli          # you vs 3 AI decks, tutor on
-    python -m pytest tests/test_mtgengine.py
+Horde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

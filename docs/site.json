@@ -3,7 +3,7 @@
   "fileName": "Horde",
   "tagline": "Learn and play Magic: The Gathering Commander against three AI opponents",
   "description": "Horde is an unofficial, free fan project: a rules-enforcing Commander table with a tutor, lessons and a deck builder. It runs on your phone using the XMage rules engine. Beta.",
-  "icon": "📦",
+  "icon": "🃏",
   "themeColor": "#6ea8ff",
   "repo": "https://github.com/unaveragetech/Horde",
   "pagesUrl": "https://unaveragetech.github.io/Horde/",
