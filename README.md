@@ -179,3 +179,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 Made with ❤️ by [UnavergeTech](https://github.com/unaveragetech)
 
 </div>
+
+
+## Play Commander vs AI (mtgengine)
+
+A rules-enforcing 4-player Commander engine with async AI opponents and a tutor lives in `mtgengine/`.
+See [Documentation/mtg_engine.md](Documentation/mtg_engine.md).
+
+    python -m mtgengine.cli          # you vs 3 AI decks, tutor on
+    python -m pytest tests/test_mtgengine.py

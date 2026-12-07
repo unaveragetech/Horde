@@ -1,0 +1,83 @@
+# name: Brimaz - Brimaz, King of Oreskos
+# archetype: tokens
+# source: https://archidekt.com/decks/3804400
+# strategy: Mono-white tokens and go-wide. Fill the board with small creatures, make them huge with anthem effects, and attack with Brimaz, who creates a vigilant attacking Cat token every attack. Wraths are your enemy; hold some threats back when an opponent has lots of mana up.
+# tip: Anthem effects (+1/+1 to your creatures) are your best cards - cast them before attacking.
+# tip: Brimaz has vigilance, so he attacks AND stays back as a blocker (and makes a blocking token).
+# tip: Hold a few creatures in hand against sweepers when you already have a big board.
+Commander:
+Brimaz, King of Oreskos
+Deck:
+1 Adeline, Resplendent Cathar
+1 Ancient Den
+1 Apostle's Blessing
+1 Arcane Signet
+1 Austere Command
+1 Blacksmith's Skill
+1 Blasting Station
+1 Bloodforged Battle-Axe
+1 By Invitation Only
+1 Cathar Commando
+1 Cathars' Crusade
+1 Cleansing Nova
+1 Commander's Sphere
+1 Court of Grace
+1 Curse of Vitality
+1 Drumbellower
+1 Duelist's Heritage
+1 Elesh Norn, Grand Cenobite
+1 Fateful Absence
+1 Generous Gift
+1 Guilty Conscience
+1 Heliod, Sun-Crowned
+1 Hour of Reckoning
+1 Hyena Umbra
+1 Intangible Virtue
+1 Intrepid Adversary
+1 Invoke Justice
+1 Jazal Goldmane
+1 Kabira Takedown // Kabira Plateau
+1 Lapse of Certainty
+1 Leonin Warleader
+1 Loxodon Warhammer
+1 Mana Tithe
+1 Marble Diamond
+1 March of Otherworldly Light
+1 Martyr's Cause
+1 Maul of the Skyclaves
+1 Mentor of the Meek
+1 Mikaeus, the Lunarch
+1 Mirror Entity
+1 Mother of Runes
+1 Myriad Landscape
+1 Open the Vaults
+1 Path of Ancestry
+1 Path to Exile
+19 Plains
+1 Prava of the Steel Legion
+1 Rumor Gatherer
+1 Search the Premises
+1 Sejiri Shelter // Sejiri Glacier
+1 Selfless Spirit
+1 Skullclamp
+1 Skyclave Apparition
+9 Snow-Covered Plains
+1 Sol Ring
+1 Spelltithe Enforcer
+1 Spirited Companion
+1 Stuffy Doll
+1 Sun Titan
+1 Sunbeam Spellbomb
+1 Swift Reconfiguration
+1 Swords to Plowshares
+1 Thran Dynamo
+1 Throne of the God-Pharaoh
+1 Tocasia's Welcome
+1 Tragic Arrogance
+1 True Conviction
+1 Unbreakable Formation
+1 Voice of the Blessed
+1 Wanderer's Intervention
+1 Wayfarer's Bauble
+1 Wedding Announcement // Wedding Festivity
+1 Windbrisk Heights

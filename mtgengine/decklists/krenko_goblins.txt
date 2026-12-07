@@ -1,0 +1,81 @@
+# name: Krenko - Krenko, Tin Street Kingpin - Spellslangin'
+# archetype: aggro
+# source: https://archidekt.com/decks/4530801
+# strategy: Mono-red Goblin aggro. Cast cheap Goblins early, then get Krenko attacking: each attack puts a +1/+1 counter on him and makes Goblin tokens equal to his power, so the army snowballs. Haste and pump spells turn the tokens into lethal swings; burn clears blockers.
+# tip: Attack with Krenko every turn he can survive; the counter happens before the tokens, so he makes more each time.
+# tip: Burn the smallest blockers that could trade with Krenko.
+# tip: Weak to sweepers: don't overcommit if an opponent is holding up 4+ mana in white or black.
+Commander:
+Krenko, Tin Street Kingpin
+Deck:
+1 Abrade
+1 Antagonize
+1 Arcane Bombardment
+1 Ardent Elementalist
+1 Backdraft Hellkite
+1 Balduvian Rage
+1 Battle Hymn
+1 Biblioplex Assistant
+1 Blazing Crescendo
+1 Blood Frenzy
+1 Bolt Bend
+1 Borrowed Hostility
+1 Brute Force
+1 Brute Strength
+1 Castle Embereth
+1 Cavalcade of Calamity
+1 Charmbreaker Devils
+1 Cosmotronic Wave
+1 Crash Through
+1 Crowd's Favor
+1 Daring Escape
+1 Dogpile
+1 Double Vision
+1 Downhill Charge
+1 Dragon Throne of Tarkir
+1 Expedite
+1 Fatal Frenzy
+1 Fire Diamond
+1 Fists of Flame
+1 Fists of the Anvil
+1 Goblin War Drums
+1 Guttersnipe
+1 Increasing Vengeance
+1 Infuriate
+1 Inordinate Rage
+1 Invigorated Rampage
+1 Izzet Chemister
+1 Jaya, Fiery Negotiator
+1 Kazuul's Fury // Kazuul's Cliffs
+1 Looming Spires
+1 Magmatic Channeler
+1 Mask of Avacyn
+1 Mirror Shield
+29 Mountain
+1 Open the Omenpaths
+1 Prowler's Helm
+1 Pyromancer's Goggles
+1 Quest for the Goblin Lord
+1 Raze the Effigy
+1 Renegade Tactics
+1 Rodeo Pyromancers
+1 Rogue's Passage
+1 Scroll of the Masters
+1 Skirk Prospector
+1 Sol Ring
+1 Stolen Vitality
+1 Storm-Kiln Artist
+1 Stun
+1 Sudden Breakthrough
+1 Sure Strike
+1 Swiftfoot Boots
+1 Teetering Peaks
+1 Thrill of Possibility
+1 Titan's Strength
+1 Twinferno
+1 Tyrite Sanctum
+1 Unleash Fury
+1 Weapon Surge
+1 Wild Magic Surge
+1 Wild Ricochet
+1 You Come to the Gnoll Camp

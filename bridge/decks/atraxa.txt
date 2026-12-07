@@ -1,0 +1,95 @@
+1 Oath of Teferi
+1 Primevals' Glorious Rebirth
+1 Teferi, Hero of Dominaria
+4 Plains
+3 Island
+1 Forest
+1 Nimbus Maze
+1 Vraska, Relic Seeker
+1 Glacial Fortress
+1 Sunpetal Grove
+1 Teferi's Protection
+1 Merciless Eviction
+1 Sol Ring
+1 Command Tower
+1 Exotic Orchard
+1 Freyalise, Llanowar's Fury
+1 As Foretold
+1 Cyclonic Rift
+1 Ajani Unyielding
+1 Deepglow Skate
+1 Crystalline Crawler
+1 Astral Cornucopia
+1 Nissa, Vital Force
+1 Dovin Baan
+1 Nissa, Voice of Zendikar
+1 Ob Nixilis Reignited
+1 Deploy the Gatewatch
+1 Tamiyo, Field Researcher
+1 Enlightened Tutor
+1 Jace, Unraveler of Secrets
+1 Anguished Unmaking
+1 Sorin, Grim Nemesis
+1 Choked Estuary
+1 Fortified Village
+1 Port Town
+1 Oath of Gideon
+1 Oath of Nissa
+1 Canopy Vista
+1 Prairie Stream
+1 Tezzeret the Seeker
+1 Narset Transcendent
+1 Elspeth, Sun's Champion
+1 Kiora, the Crashing Wave
+1 Ugin, the Spirit Dragon
+1 Path to Exile
+1 Teferi, Temporal Archmage
+1 Flooded Strand
+1 Polluted Delta
+1 Windswept Heath
+1 Wrath of God
+1 Ajani Steadfast
+1 Garruk, Apex Predator
+1 The Chain Veil
+1 Reflecting Pool
+1 Isolated Chapel
+1 Ajani, Mentor of Heroes
+1 Mana Confluence
+1 Jace, Architect of Thought
+1 Toxic Deluge
+1 Swords to Plowshares
+1 Doubling Season
+1 City of Brass
+1 Godless Shrine
+1 Watery Grave
+1 Supreme Verdict
+1 Vraska the Unseen
+1 Chromatic Lantern
+1 Hallowed Fountain
+1 Overgrown Tomb
+1 Temple Garden
+1 Drowned Catacomb
+1 Tamiyo, the Moon Sage
+1 Venser, the Sojourner
+1 Hinterland Harbor
+1 Woodland Cemetery
+1 Contagion Engine
+1 Elspeth, Knight-Errant
+1 Everflowing Chalice
+1 Coalition Relic
+1 Garruk Wildspeaker
+1 Liliana Vess
+1 Rings of Brighthearth
+1 Tezzeret, Artifice Master
+1 Arena Rector
+1 Aminatou, the Fateshifter
+1 Breeding Pool
+1 Interplanar Beacon
+1 Teferi, Time Raveler
+1 Spark Double
+1 Ashiok, Dream Render
+1 The Elderspell
+1 Arcane Signet
+1 Garruk, Cursed Huntsman
+1 Ashiok, Nightmare Muse
+SB: 1 Atraxa, Praetors' Voice

@@ -1,0 +1,84 @@
+1 Elvish Harbinger
+1 Tranquil Thicket
+1 Dwynen, Gilt-Leaf Daen
+1 Fauna Shaman
+1 Wood Elves
+1 Invasion of Ikoria
+1 Green Sun's Zenith
+1 Vitalize
+1 Chord of Calling
+1 Worldly Tutor
+1 Beast Within
+1 Elvish Archdruid
+1 Wirewood Lodge
+1 Ezuri, Renegade Leader
+1 Priest of Titania
+1 Yavimaya, Cradle of Growth
+1 Wirewood Symbiote
+1 Lys Alana Huntmaster
+1 Elvish Warmaster
+1 Llanowar Elves
+1 Elvish Mystic
+1 Arbor Elf
+1 Return of the Wildspeaker
+1 Craterhoof Behemoth
+1 Immaculate Magistrate
+1 Eternal Witness
+1 Boreal Druid
+1 Temur Sabertooth
+1 Scryb Ranger
+1 Kenrith's Transformation
+1 Allosaurus Shepherd
+1 Umbral Mantle
+1 Lightning Greaves
+1 Nykthos, Shrine to Nyx
+1 Llanowar Visionary
+1 Sylvan Library
+1 Finale of Devastation
+1 Ghost Quarter
+1 Canopy Tactician
+1 Ashaya, Soul of the Wild
+1 Sol Ring
+1 Quirion Ranger
+1 Staff of Domination
+1 Swiftfoot Boots
+1 Beast Whisperer
+1 Shamanic Revelation
+1 Circle of Dreams Druid
+1 Castle Garenbrig
+1 Copperhorn Scout
+1 Joraga Warcaller
+1 Leaf-Crowned Visionary
+1 Reclamation Sage
+1 Elvish Champion
+1 Elvish Visionary
+1 Garruk, Primal Hunter
+1 Genesis Wave
+1 Growing Rites of Itlimoc
+1 Guardian Project
+1 Harmonize
+1 Regal Force
+1 Rishkar's Expertise
+1 Heroic Intervention
+1 Wild Growth
+1 Fyndhorn Elves
+1 Fierce Empath
+1 Seeker of Skybreak
+1 Imperious Perfect
+1 Elvish Guidance
+1 Elvish Promenade
+1 Elven Ambush
+1 Green Sun's Twilight
+1 Shared Summons
+1 Rogue's Passage
+1 Thousand-Year Elixir
+1 Tyvar's Stand
+1 Oran-Rief, the Vastwood
+1 Last March of the Ents
+1 Reliquary Tower
+1 Boseiju, Who Endures
+1 Eladamri, Korvecdal
+17 Forest
+1 Three Tree City
+1 Lifecrafter's Bestiary
+SB: 1 Marwyn, the Nurturer

@@ -1,0 +1,100 @@
+1 Goblin Bombardment
+1 Bear Umbra
+1 Nature's Claim
+1 Arcane Signet
+1 Professional Face-Breaker
+1 Chatterfang, Squirrel General
+1 By Invitation Only
+1 Rhythm of the Wild
+1 Chief of the Edge
+1 Changeling Outcast
+1 Secluded Courtyard
+1 Grand Warlord Radha
+1 Plains
+1 Island
+1 Mountain
+1 Aggravated Assault
+1 Swords to Plowshares
+1 Teferi's Protection
+1 Path of Ancestry
+1 Skullclamp
+1 Sol Ring
+1 Command Tower
+1 Aven Wind Guide
+1 Path to Exile
+1 Arid Mesa
+1 Marsh Flats
+1 Misty Rainforest
+1 Scalding Tarn
+1 Verdant Catacombs
+1 Champion of Lambholt
+1 Boros Charm
+1 Chrome Mox
+1 Anguished Unmaking
+1 Herald of Dromoka
+1 Mardu Woe-Reaper
+1 Raiders' Spoils
+1 Bloodstained Mire
+1 Flooded Strand
+1 Polluted Delta
+1 Windswept Heath
+1 Wooded Foothills
+1 Sword of Feast and Famine
+1 Mana Confluence
+1 Ogre Battledriver
+1 Druids' Repository
+1 Mox Diamond
+1 Bramblewood Paragon
+1 Dolmen Gate
+1 Nature's Will
+1 Keep Watch
+1 Tarnished Citadel
+1 Phyrexian Altar
+1 Gaea's Cradle
+1 Reconnaissance
+1 City of Brass
+1 Badlands
+1 Bayou
+1 Plateau
+1 Savannah
+1 Scrubland
+1 Taiga
+1 Tropical Island
+1 Tundra
+1 Underground Sea
+1 Volcanic Island
+1 Timetwister
+1 Species Specialist
+1 Moraug, Fury of Akoum
+1 And They Shall Know No Fear
+1 Aura Shards
+1 Shared Animosity
+1 Derevi, Empyrial Tactician
+1 The World Tree
+1 Urborg, Tomb of Yawgmoth
+1 Yavimaya, Cradle of Growth
+1 Sardian Avenger
+1 Sylvan Library
+1 Gornog, the Red Reaper
+1 Pact of the Serpent
+1 Carpet of Flowers
+1 Rushblade Commander
+1 Samut, Vizier of Naktamun
+1 Mirri, Weatherlight Duelist
+1 Warleader's Call
+1 Roaming Throne
+1 Heroic Intervention
+1 Forbidden Orchard
+1 Exploration
+1 Zurgo Stormrender
+1 Will of the Mardu
+1 Windcrag Siege
+1 Duty Beyond Death
+1 Impact Tremors
+1 Zurgo, Thunder's Decree
+1 Dawn's Truce
+1 Rograkh, Son of Rohgahh
+1 Springleaf Parade
+1 Mox Amber
+1 Kutzil, Malamet Exemplar
+SB: 1 Najeela, the Blade-Blossom

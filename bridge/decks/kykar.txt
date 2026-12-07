@@ -1,0 +1,91 @@
+1 Sulfur Falls
+1 Mystic Monastery
+1 Rugged Prairie
+1 Riverglide Pathway
+1 Hengegate Pathway
+1 Shivan Reef
+1 Battlefield Forge
+1 Command Tower
+1 Sundown Pass
+1 Stormcarved Coast
+1 Deserted Beach
+1 Sacred Foundry
+1 Steam Vents
+1 Hallowed Fountain
+1 Needleverge Pathway
+1 Talisman of Conviction
+1 Brainstorm
+1 Reconnaissance Mission
+1 Sorcerer Class
+1 Whirlwind of Thought
+1 Harmonic Prodigy
+1 Mana Geyser
+1 Skullclamp
+1 Swiftfoot Boots
+1 Monastery Mentor
+1 Bident of Thassa
+1 Anointed Procession
+1 Battle Hymn
+1 Gitaxian Probe
+1 Opt
+1 Negate
+1 Generous Gift
+1 Comet Storm
+1 Boros Signet
+1 Azorius Signet
+1 Faithless Looting
+1 Talisman of Creativity
+1 Izzet Signet
+1 Counterspell
+1 Arcane Signet
+1 Chaos Warp
+1 Swords to Plowshares
+1 Talisman of Progress
+1 Mystic Remora
+1 Consider
+6 Island
+3 Plains
+1 Mana Echoes
+1 Lightning Greaves
+1 Clifftop Retreat
+1 Glacial Fortress
+1 Inspiring Vantage
+1 Sea of Clouds
+1 Fiery Islet
+1 Raugrin Triome
+1 Mystic Gate
+1 Cascade Bluffs
+3 Mountain
+1 Sunbaked Canyon
+1 Welcoming Vampire
+1 Mana Drain
+1 Thrill of Possibility
+1 Champion's Helm
+1 Austere Command
+1 Ashnod's Altar
+1 Purphoros, God of the Forge
+1 Veyran, Voice of Duality
+1 Impact Tremors
+1 Patchwork Banner
+1 Saheeli, Sublime Artificer
+1 Spellgyre
+1 Pyretic Charge
+1 Ral, Crackling Wit
+1 Expressive Iteration
+1 Ojer Taq, Deepest Foundation
+1 Frostcliff Siege
+1 Narset, Enlightened Exile
+1 Intangible Virtue
+1 Stock Up
+1 Mizzix's Mastery
+1 Mana Sculpt
+1 Return the Favor
+1 Crackle with Power
+1 Exalted Sunborn
+1 Flashback
+1 Sleight of Hand
+1 Winds of Abandon
+1 Duty Beyond Death
+1 Big Score
+1 Subterranean Tremors
+SB: 1 Kykar, Wind's Fury

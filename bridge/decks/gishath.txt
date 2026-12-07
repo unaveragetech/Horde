@@ -1,0 +1,89 @@
+1 Clifftop Retreat
+1 Temple Altisaur
+1 Trapjaw Tyrant
+1 Silverclad Ferocidons
+1 Polyraptor
+1 Wayward Swordtooth
+1 Raging Regisaur
+1 Bellowing Aegisaur
+1 Goring Ceratops
+1 Kinjalli's Sunwing
+1 Wakening Sun's Avatar
+1 Burning Sun's Avatar
+1 Deathgorge Scavenger
+1 Verdant Sun's Avatar
+1 Regisaur Alpha
+1 Rootbound Crag
+1 Sunpetal Grove
+1 Zendikar Resurgent
+1 Pyrohemia
+1 Lurking Predators
+1 Regal Behemoth
+1 Congregation at Dawn
+1 Talisman of Impulse
+1 Talisman of Unity
+1 Runic Armasaur
+1 Make a Stand
+1 Skyshroud Claim
+1 Chain Reaction
+1 Blasphemous Act
+1 Rampaging Brontodon
+1 Temple Garden
+1 Sacred Foundry
+1 Selesnya Guildgate
+1 Circuitous Route
+1 Selesnya Signet
+1 Boros Charm
+1 Stomping Ground
+1 Gruul Guildgate
+1 Guardian Project
+1 Rhythm of the Wild
+1 Unbreakable Formation
+1 Talisman of Conviction
+1 Marauding Raptor
+1 Apex Altisaur
+1 Terramorphic Expanse
+1 Boros Guildgate
+1 Elemental Bond
+1 Return of the Wildspeaker
+1 Jungle Shrine
+1 Ghost Quarter
+1 Gruul Signet
+1 Raging Swordtooth
+1 Naya Charm
+1 Thrashing Brontodon
+1 Rampant Growth
+1 Farseek
+1 Swords to Plowshares
+1 Ghalta, Primal Hunger
+1 Ranging Raptors
+1 Ripjaw Raptor
+1 Thundering Spineback
+1 Titanoth Rex
+1 Migration Path
+1 Quartzwood Crasher
+1 Lifecrafter's Bestiary
+1 Path of Ancestry
+1 Command Tower
+1 Sol Ring
+1 Zetalpa, Primal Dawn
+1 Unclaimed Territory
+1 Selesnya Sanctuary
+1 Rogue's Passage
+1 Krosan Verge
+1 Gruul Turf
+1 Cinder Glade
+1 Boros Garrison
+1 Canopy Vista
+1 Boros Signet
+1 Kodama's Reach
+1 Harmonize
+1 Cultivate
+1 Etali, Primal Storm
+1 Chaos Warp
+8 Forest
+3 Mountain
+3 Plains
+1 Evolving Wilds
+1 Herald's Horn
+SB: 1 Gishath, Sun's Avatar

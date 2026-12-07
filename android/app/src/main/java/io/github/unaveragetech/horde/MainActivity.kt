@@ -1,0 +1,139 @@
+package io.github.unaveragetech.horde
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.chaquo.python.Python
+import com.chaquo.python.android.AndroidPlatform
+import java.io.File
+import java.util.UUID
+import kotlin.concurrent.thread
+
+/** The whole app is the desktop web UI, served from this phone to this WebView. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var status: TextView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        EngineHost.init(this)
+        web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            setBackgroundColor(Color.rgb(16, 19, 26))
+            webChromeClient = WebChromeClient()
+            addJavascriptInterface(Native(), "HordeNative")
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (request.url.host == "127.0.0.1") return false
+                    if (request.url.scheme == "https") startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url.toString())))
+                    return true
+                }
+            }
+        }
+        status = TextView(this).apply {
+            setTextColor(Color.rgb(230, 233, 240)); textSize = 16f; gravity = Gravity.CENTER
+            text = "Setting up the table…\nThe first start unpacks the card database."
+        }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(16, 19, 26))
+            addView(web); addView(status)
+        }
+        // keep the page clear of the status bar, notch, navigation bar and keyboard
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val i = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            view.setPadding(i.left, i.top, i.right, i.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(root)
+        thread { open() }
+    }
+
+    private val updater by lazy {
+        Updater(this) { json -> runOnUiThread { web.evaluateJavascript("window.updProgress && window.updProgress($json)", null) } }
+    }
+
+    /** What the page may ask of Android: only the in-app update (the WebView only ever shows our own pages). */
+    inner class Native {
+        @JavascriptInterface fun meteredNetwork(): Boolean = updater.metered()
+        @JavascriptInterface fun downloadUpdate(url: String, sha256: String, size: Double, version: String): Boolean =
+            updater.download(url, sha256, size.toLong(), version)
+        @JavascriptInterface fun installUpdate(): String = try { updater.install() } catch (e: Exception) { "error" }
+        @JavascriptInterface fun info(): String {
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            updater.cleanup(pi.versionName ?: "")
+            return org.json.JSONObject().put("versionName", pi.versionName ?: "").put("versionCode", pi.longVersionCode).toString()
+        }
+    }
+
+    private fun open() {
+        try {
+            val url = Server.url ?: synchronized(Server) { Server.url ?: start().also { Server.url = it } }
+            runOnUiThread { web.loadUrl(url); status.text = "" }
+        } catch (e: Throwable) {
+            android.util.Log.e("Horde", "start failed", e)
+            runOnUiThread { status.text = "Horde could not start.\n\n$e" }
+        }
+    }
+
+    private fun start(): String {
+        val bridge = File(filesDir, "bridge")
+        unpack(bridge)
+        if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
+        val token = UUID.randomUUID().toString().replace("-", "")
+        val port = Python.getInstance().getModule("horde_android").callAttr("start", bridge.absolutePath, token, 47823).toInt()
+        if (BuildConfig.DEBUG) android.util.Log.i("Horde", "server $port $token")   // for scripted testing of debug builds
+        return "http://127.0.0.1:$port/?k=$token"
+    }
+
+    /** Copy decks and the card database out of the APK after an install or update. Your decks are kept. */
+    private fun unpack(bridge: File) {
+        val stamp = File(bridge, "version")
+        val version = "${BuildConfig.VERSION_CODE}:${packageManager.getPackageInfo(packageName, 0).lastUpdateTime}"
+        if (stamp.exists() && stamp.readText() == version) return
+        File(bridge, "db").deleteRecursively()
+        fun copy(path: String) {
+            val children = assets.list(path) ?: emptyArray()
+            val target = File(filesDir, path)
+            if (children.isEmpty()) {
+                target.parentFile?.mkdirs()
+                assets.open(path).use { input -> target.outputStream().use { input.copyTo(it) } }
+            } else children.forEach { copy("$path/$it") }
+        }
+        copy("bridge")
+        stamp.writeText(version)
+    }
+
+    // no music or effects while the app is in the background
+    override fun onPause() { super.onPause(); web.onPause() }
+    override fun onResume() { super.onResume(); web.onResume() }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Back closes whatever window is open on the page; with nothing open it leaves the game running
+        web.evaluateJavascript("window.hordeBack ? window.hordeBack() : false") { handled ->
+            if (handled != "true") moveTaskToBack(true)
+        }
+    }
+}
+
+object Server {
+    @Volatile var url: String? = null
+}

@@ -1,0 +1,94 @@
+2 Mountain
+1 Kessig Wolf Run
+1 Wooded Foothills
+1 Stomping Ground
+1 Overgrown Tomb
+1 Smoldering Marsh
+1 Undergrowth Stadium
+1 Ziatora's Proving Ground
+1 Exotic Orchard
+1 Spire Garden
+1 Luxury Suite
+1 Rootbound Crag
+1 Woodland Cemetery
+1 Llanowar Wastes
+1 Golgari Rot Farm
+1 Path of Ancestry
+1 Liliana, Dreadhorde General
+1 Korvold, Fae-Cursed King
+1 Terminate
+1 Warren Soultrader
+1 Sakura-Tribe Elder
+1 Garna, Bloodfist of Keld
+1 Phyrexian Altar
+1 Fecundity
+1 Ophiomancer
+1 Awaken the Woods
+1 Smothering Abomination
+1 Nature's Lore
+1 Fabled Passage
+1 Beseech the Mirror
+1 Demonic Tutor
+1 Orcish Bowmasters
+1 Nature's Claim
+1 Chittering Dispatcher
+1 Pia, Aether Ascetic
+1 Simulacrum Shaper
+4 Forest
+1 Misty Rainforest
+1 Assassin's Trophy
+1 Springleaf Parade
+1 Brazen Cannonade
+1 Moment's Peace
+1 Obsessive Pursuit
+1 Bitterbloom Bearer
+1 Skullclamp
+1 Ashnod's Altar
+1 Pitiless Plunderer
+1 Craterhoof Behemoth
+1 Delighted Halfling
+1 Ignoble Hierarch
+1 Birds of Paradise
+1 Zulaport Cutthroat
+1 Chatterfang, Squirrel General
+1 Tear Asunder
+1 Enduring Vitality
+1 Purphoros, God of the Forge
+1 Goblin Bombardment
+1 Impact Tremors
+1 The Meathook Massacre
+1 Endrek Sahr, Master Breeder
+1 Bitterblossom
+1 Grave Pact
+1 Parallel Lives
+1 Dictate of Erebos
+1 Riveteers Charm
+1 Blood Crypt
+1 Glimpse the Impossible
+1 Toxic Deluge
+1 Bloodstained Mire
+1 Cinder Glade
+1 Command Tower
+1 Deathcap Glade
+1 Kher Keep
+3 Swamp
+1 Verdant Catacombs
+1 Arachnogenesis
+1 Connecting the Dots
+1 Food Chain
+1 Beastmaster Ascension
+1 Mayhem Devil
+1 Chord of Calling
+1 Pick Your Poison
+1 Vernal Fen
+1 Plumb the Forbidden
+1 Arnyn, Deathbloom Botanist
+1 Boggart Trawler
+1 Scavenger Grounds
+1 Command Beacon
+1 Culling Ritual
+1 The One Ring
+1 Windswept Heath
+1 Flare of Malice
+1 Wood Elves
+SB: 1 Prossh, Skyraider of Kher

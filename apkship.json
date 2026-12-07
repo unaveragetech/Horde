@@ -1,0 +1,83 @@
+{
+  "app": {
+    "name": "Horde",
+    "tagline": "Learn and play Magic: The Gathering Commander against three AI opponents",
+    "description": "Horde is an unofficial, free fan project: a rules-enforcing Commander table with a tutor, lessons and a deck builder. It runs on your phone using the XMage rules engine. Beta.",
+    "fileName": "Horde",
+    "themeColor": "#6ea8ff"
+  },
+  "github": {
+    "owner": "unaveragetech",
+    "repo": "Horde",
+    "branch": "main"
+  },
+  "android": {
+    "dir": "android",
+    "gradleFile": "app/build.gradle.kts",
+    "applicationId": "io.github.unaveragetech.horde",
+    "minAndroid": "10",
+    "apkGlob": "app/build/outputs/apk/release/*.apk"
+  },
+  "versionFiles": [],
+  "mirrors": [],
+  "checks": [
+    [
+      "python",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "-q",
+      "tests"
+    ]
+  ],
+  "release": {
+    "dir": ".",
+    "prerelease": true,
+    "commitTrailer": "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "notesName": "release-notes/notes-{version}.md"
+  },
+  "site": {
+    "features": [
+      {
+        "icon": "🃏",
+        "title": "Real Commander rules",
+        "text": "Four-player games on the XMage rules engine, running on your phone."
+      },
+      {
+        "icon": "🦉",
+        "title": "Coach and tutor",
+        "text": "Every option explained, with the trade-offs, and a warning before costly mistakes."
+      },
+      {
+        "icon": "🎓",
+        "title": "Hands-on lessons",
+        "text": "Draw, shuffle, tap, attack and use the stack yourself."
+      },
+      {
+        "icon": "🛠",
+        "title": "Deck builder",
+        "text": "Guided building with community deck references."
+      }
+    ],
+    "privacy": "Horde has no accounts, ads or tracking. It connects to Scryfall for card images, to Archidekt when you ask for community decks, and to GitHub to check for updates."
+  },
+  "hooks": {
+    "preBuild": [
+      [
+        "python",
+        "-X",
+        "utf8",
+        "android/prepare.py"
+      ]
+    ]
+  },
+  "signing": {
+    "keystoreProperties": "android/keystore.properties",
+    "expectedCertSha256": "704eb5132dcf4d70c4509f1894df49cd5e7082a33446c5f2f0b7daa275643010"
+  },
+  "updater": {
+    "bridge": "HordeNative",
+    "webDir": "mtgengine/web"
+  }
+}
