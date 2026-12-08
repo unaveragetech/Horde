@@ -3,6 +3,19 @@
   "site": "https://unaveragetech.github.io/Horde/",
   "releases": [
     {
+      "version": "0.1.3",
+      "versionCode": 4,
+      "tag": "v0.1.3",
+      "date": "2026-12-08T19:42:44Z",
+      "apk": "Horde-v0.1.3.apk",
+      "size": 156143283,
+      "sha256": "3c2c4ab38ea525aefdc91435b8a9bf056f5f24d4a2e993ea6fdc21dd055284ae",
+      "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.3",
+      "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.3/Horde-v0.1.3.apk",
+      "notes": "## Horde 0.1.3: see the whole table again\n\n- All four players' boards are on screen at once on phones\n- Combat arrows, spells and card effects play across the table as they do on desktop\n- Tap a board to enlarge it; the other three stay in view\n- The play-by-play has its own line, so it no longer covers cards\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
+      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+    },
+    {
       "version": "0.1.2",
       "versionCode": 3,
       "tag": "v0.1.2",
@@ -12,8 +25,7 @@
       "sha256": "0c0d8c777f5b07f7b1f96cc78582713ac14f6593989c66fdeb16a6cf3ae9b972",
       "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.2",
       "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.2/Horde-v0.1.2.apk",
-      "notes": "## Horde 0.1.2: a livelier starting deck\n\n- You now start with Lathril, an Elf deck that gets creatures out early and keeps you making choices\n- Brimaz and every other deck are still there under Menu, then Opponents / New game\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
-      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+      "notes": "## Horde 0.1.2: a livelier starting deck\n\n- You now start with Lathril, an Elf deck that gets creatures out early and keeps you making choices\n- Brimaz and every other deck are still there under Menu, then Opponents / New game\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n"
     },
     {
       "version": "0.1.1",
