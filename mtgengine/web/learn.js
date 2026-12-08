@@ -405,9 +405,10 @@ const TUT = [
 let tutI = 0;
 const Tut = window.Tut = {
   start() { tutI = 0; document.getElementById('tutov').style.display = 'block'; this.show(); },
-  stop() { document.getElementById('tutov').style.display = 'none'; try { localStorage.setItem('horde_tut', '1'); } catch (e) { } },
+  stop() { if (window.hordeTour) hordeTour(''); document.getElementById('tutov').style.display = 'none'; try { localStorage.setItem('horde_tut', '1'); } catch (e) { } },
   show() {
-    const s = TUT[tutI], el = document.querySelector(s[0]);
+    const s = TUT[tutI], at = window.hordeTour && hordeTour(s[0]);   // phones open the tab or menu that holds it
+    const el = document.querySelector(at || s[0]);
     const sp = document.getElementById('tutspot'), bx = document.getElementById('tutbox');
     if (!el) { if (tutI < TUT.length - 1) { tutI++; this.show(); } else this.stop(); return; }
     el.scrollIntoView({ block: 'nearest' });

@@ -4,16 +4,81 @@ const phone = matchMedia('(max-width: 800px), (max-height: 500px)');
 const touch = matchMedia('(pointer: coarse)');
 const $ = id => document.getElementById(id);
 
-// The decision panel is a bottom sheet with three heights.
+// The bottom panel has tabs; tapping the open tab (or the arrow) changes its height.
 const aside = document.querySelector('aside');
-const grip = document.createElement('button');
-grip.id = 'grip';
-const SIZES = [['half', '▲ more'], ['full', '▼ show table'], ['low', '▲ open panel']];
-let size = 0;
-const apply = () => { document.body.dataset.sheet = SIZES[size][0]; grip.textContent = SIZES[size][1]; };
-grip.onclick = () => { size = (size + 1) % SIZES.length; apply(); };
-aside.prepend(grip);
-apply();
+$('log').parentElement.id = 'logbox';
+const tabs = document.createElement('div');
+tabs.id = 'mtabs';
+tabs.innerHTML = ['play:Play', 'stack:Stack', 'coach:Coach', 'info:Info'].map(t => t.split(':')).map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('') + '<button data-size aria-label="Resize panel">▲</button>';
+const wait = document.createElement('div');
+wait.id = 'mwait'; wait.textContent = 'Waiting for the table… your choices appear here.';
+aside.prepend(tabs); aside.append(wait);
+const sheet = s => { document.body.dataset.sheet = s; tabs.lastElementChild.textContent = s === 'full' ? '▼' : '▲'; };
+const tab = t => {
+  document.body.dataset.tab = t;
+  tabs.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  aside.scrollTop = 0;
+};
+tabs.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const size = document.body.dataset.sheet;
+  if (!b.dataset.t) sheet(size === 'half' ? 'full' : size === 'full' ? 'low' : 'half');
+  else if (b.dataset.t === document.body.dataset.tab) sheet(size === 'full' ? 'half' : 'full');
+  else { tab(b.dataset.t); if (size === 'low') sheet('half'); }
+};
+addEventListener('click', e => { if (e.target.closest('#tut2')) { tab('coach'); sheet('half'); } }, true);
+tab('play'); sheet('half');
+
+// The header keeps only the turn and phase; everything else lives in a menu.
+const menu = document.createElement('button');
+menu.id = 'mmenu'; menu.className = 'go alt sm'; menu.textContent = '☰ Menu';
+const phase = document.createElement('span');
+phase.id = 'mphase';
+$('status').before(phase);
+document.querySelector('header').append(menu);
+const setMenu = on => { document.body.classList.toggle('menu', on); menu.textContent = on ? '✕ Close' : '☰ Menu'; };
+menu.onclick = () => setMenu(!document.body.classList.contains('menu'));
+$('ctl').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#pause,#step,#skip')) setMenu(false); });
+
+// One board at a time: the one you tapped, else yours (or, when watching, whoever's turn it is).
+let picked = null, seats = [], boards = [];
+const showBoard = () => {
+  if (typeof cur === 'undefined' || !cur) return;
+  const s = cur, mine = s.order.indexOf(s.viewer);
+  seats = s.order.filter(id => s.players.some(p => p.id === id));
+  boards = mine > 0 ? [...seats.slice(mine), ...seats.slice(0, mine)] : seats;
+  const watching = !(window.Coach && Coach.human);
+  const want = picked && boards.includes(picked) ? picked : watching ? s.active : s.viewer;
+  document.querySelectorAll('#boards .board').forEach((el, i) => el.classList.toggle('shown', boards[i] === want));
+  document.querySelectorAll('#order .seat').forEach((el, i) => {
+    el.classList.toggle('viewing', seats[i] === want);
+    const line = el.querySelector('.l');
+    if (phone.matches && line) line.textContent = line.textContent.replace(/ · hand (\d+) · lib \d+/, ' · ✋ $1');
+  });
+  const step = (typeof STEPS !== 'undefined' && STEPS.find(x => x[0] === s.step)) || [];
+  phase.textContent = step[1] || '';
+  tabs.querySelector('[data-t=stack]').classList.toggle('dot', s.stack.length > 0);
+};
+$('order').addEventListener('click', e => {
+  const el = e.target.closest('.seat'); if (!el) return;
+  picked = seats[[...$('order').querySelectorAll('.seat')].indexOf(el)];
+  if (document.body.dataset.sheet === 'full') sheet('half');
+  showBoard();
+});
+const hook = (name, after) => { const real = window[name]; window[name] = function (...a) { const r = real.apply(this, a); after(...a); return r; }; };
+hook('render', showBoard);
+// a new decision brings you back to the Play tab and your own board
+hook('showAsk', () => { picked = null; tab('play'); if (document.body.dataset.sheet === 'low') sheet('half'); setMenu(false); showBoard(); });
+hook('endPanel', () => { tab('play'); sheet('half'); });
+
+// The screen tour points at things that live behind a tab or the menu on a phone: open the right one first.
+window.hordeTour = want => {
+  if (!phone.matches) return;
+  const where = { '#stackbox': 'stack', '#resbox': 'stack', '#layerbox': 'stack', '#tutor': 'coach' }[want];
+  setMenu(want === '#ctl' || want === '#learnbtn');
+  tab(where || 'play'); sheet(where ? 'full' : 'half');
+  return want === '#phase' ? '#mphase' : null;
+};
 
 // Touch has no hover: press and hold a card to read it; tap anywhere to put it away.
 if (touch.matches) {
@@ -66,7 +131,8 @@ window.hordeBack = () => {
     if (close) close.click(); else if (id !== 'hey') el.style.display = 'none';
     return true;
   }
-  if (phone.matches && size === 1) { size = 0; apply(); return true; }
+  if (document.body.classList.contains('menu')) { setMenu(false); return true; }
+  if (phone.matches && document.body.dataset.sheet === 'full') { sheet('half'); return true; }
   return false;
 };
 })();
