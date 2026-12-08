@@ -1,4 +1,4 @@
-"""Local web table for the XMage backend.  python -m mtgengine.xmweb [--human brimaz_tokens] [--port 8765]
+"""Local web table for the XMage backend.  python -m mtgengine.xmweb [--human lathril] [--port 8765]
 
 Serves the animated table, relays the human seat's answers to the JVM and answers tutor requests.
 """
@@ -309,7 +309,7 @@ def spectate(holder, pause):
         holder["gen"] += 1
 
 
-def start_server(port: int, human: str | None = "brimaz_tokens", java: str = "java", token: str = "",
+def start_server(port: int, human: str | None = "lathril", java: str = "java", token: str = "",
                  loop: bool = False, pause: float = 10.0):
     """Start the first game and return (server, holder); the caller runs serve_forever()."""
     cfg = json.loads(json.dumps(DEFAULT_CFG))
@@ -332,7 +332,7 @@ def start_server(port: int, human: str | None = "brimaz_tokens", java: str = "ja
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--human", default="brimaz_tokens", help="deck for your seat, or 'none' to watch four AIs")
+    ap.add_argument("--human", default="lathril", help="deck for your seat, or 'none' to watch four AIs")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--java", default="java")
     ap.add_argument("--no-browser", action="store_true")
