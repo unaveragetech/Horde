@@ -40,35 +40,61 @@ const setMenu = on => { document.body.classList.toggle('menu', on); menu.textCon
 menu.onclick = () => setMenu(!document.body.classList.contains('menu'));
 $('ctl').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#pause,#step,#skip')) setMenu(false); });
 
-// One board at a time: the one you tapped, else yours (or, when watching, whoever's turn it is).
-let picked = null, seats = [], boards = [];
-const showBoard = () => {
-  if (typeof cur === 'undefined' || !cur) return;
-  const s = cur, mine = s.order.indexOf(s.viewer);
-  seats = s.order.filter(id => s.players.some(p => p.id === id));
-  boards = mine > 0 ? [...seats.slice(mine), ...seats.slice(0, mine)] : seats;
-  const watching = !(window.Coach && Coach.human);
-  const want = picked && boards.includes(picked) ? picked : watching ? s.active : s.viewer;
-  document.querySelectorAll('#boards .board').forEach((el, i) => el.classList.toggle('shown', boards[i] === want));
-  document.querySelectorAll('#order .seat').forEach((el, i) => {
-    el.classList.toggle('viewing', seats[i] === want);
-    const line = el.querySelector('.l');
-    if (phone.matches && line) line.textContent = line.textContent.replace(/ · hand (\d+) · lib \d+/, ' · ✋ $1');
-  });
-  const step = (typeof STEPS !== 'undefined' && STEPS.find(x => x[0] === s.step)) || [];
-  phase.textContent = step[1] || '';
-  tabs.querySelector('[data-t=stack]').classList.toggle('dot', s.stack.length > 0);
+// All four boards are on screen. Cards shrink until each board fits; tapping a board enlarges it.
+let focus = null;
+const seatIds = () => {                                   // boards are drawn starting from the viewer
+  const s = cur, ids = s.order.filter(id => s.players.some(p => p.id === id)), mine = ids.indexOf(s.viewer);
+  return mine > 0 ? [...ids.slice(mine), ...ids.slice(0, mine)] : ids;
 };
-$('order').addEventListener('click', e => {
-  const el = e.target.closest('.seat'); if (!el) return;
-  picked = seats[[...$('order').querySelectorAll('.seat')].indexOf(el)];
-  if (document.body.dataset.sheet === 'full') sheet('half');
-  showBoard();
+const fit = () => {
+  if (!phone.matches) return;
+  const box = $('boards');
+  box.querySelectorAll('.board').forEach(el => {
+    let w = el.classList.contains('big') ? 80 : 62;
+    el.style.setProperty('--cw', w + 'px');
+    const over = () => el.lastElementChild.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom - 2;
+    while (w > 26 && over()) el.style.setProperty('--cw', (w -= 3) + 'px');
+  });
+  const r = box.getBoundingClientRect();
+  document.body.style.setProperty('--fxtop', Math.round(r.top + r.height / 2 - 62) + 'px');
+};
+const layout = () => {
+  if (!phone.matches || typeof cur === 'undefined' || !cur) return;
+  const box = $('boards'), ids = seatIds();
+  box.classList.toggle('focus', ids.includes(focus));
+  box.querySelectorAll('.board').forEach((el, i) => {
+    el.classList.toggle('big', ids[i] === focus);
+    const stats = el.querySelector('h3>span:last-child');
+    stats.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent.replace(/lib \d+ · /, '').replace('hand ', '✋').replace(/ · /g, ' '); });
+    const name = el.querySelector('.nm2'); name.textContent = name.textContent.replace(' ◀ priority', ' ◀').replace(' (you)', '');
+    if (ids[i] === cur.active) name.textContent = '▶ ' + name.textContent;
+    const p = cur.players.find(x => x.id === ids[i]);
+    el.classList.toggle('out', !!(p && (p.lost || (p.life <= 0 && cur.players.some(x => x.life > 0)))));
+  });
+  fit();
+};
+const showStatus = () => {
+  if (typeof cur === 'undefined' || !cur) return;
+  const step = (typeof STEPS !== 'undefined' && STEPS.find(x => x[0] === cur.step)) || [];
+  phase.textContent = step[1] || '';
+  tabs.querySelector('[data-t=stack]').classList.toggle('dot', cur.stack.length > 0);
+};
+$('boards').addEventListener('click', e => {
+  if (!phone.matches || e.target.closest('.zl')) return;
+  const el = e.target.closest('.board'); if (!el) return;
+  const id = seatIds()[[...$('boards').querySelectorAll('.board')].indexOf(el)];
+  focus = focus === id ? null : id;
+  renderBoards(cur);
 });
+// the panel changes height with each decision: refit the cards when the table does
+if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fit)).observe($('boards'));
+if (phone.matches && $('fxsay')) $('left').insertBefore($('fxsay'), $('hand'));
+
 const hook = (name, after) => { const real = window[name]; window[name] = function (...a) { const r = real.apply(this, a); after(...a); return r; }; };
-hook('render', showBoard);
-// a new decision brings you back to the Play tab and your own board
-hook('showAsk', () => { picked = null; tab('play'); if (document.body.dataset.sheet === 'low') sheet('half'); setMenu(false); showBoard(); });
+hook('renderBoards', layout);        // before the animations measure where the cards are
+hook('render', showStatus);
+// a new decision brings you back to the Play tab
+hook('showAsk', () => { tab('play'); if (document.body.dataset.sheet === 'low') sheet('half'); setMenu(false); });
 hook('endPanel', () => { tab('play'); sheet('half'); });
 
 // The screen tour points at things that live behind a tab or the menu on a phone: open the right one first.
@@ -77,7 +103,7 @@ window.hordeTour = want => {
   const where = { '#stackbox': 'stack', '#resbox': 'stack', '#layerbox': 'stack', '#tutor': 'coach' }[want];
   setMenu(want === '#ctl' || want === '#learnbtn');
   tab(where || 'play'); sheet(where ? 'full' : 'half');
-  return want === '#phase' ? '#mphase' : null;
+  return want === '#phase' ? '#mphase' : want === '#order' ? '#boards' : null;
 };
 
 // Touch has no hover: press and hold a card to read it; tap anywhere to put it away.
@@ -132,6 +158,7 @@ window.hordeBack = () => {
     return true;
   }
   if (document.body.classList.contains('menu')) { setMenu(false); return true; }
+  if (phone.matches && focus) { focus = null; renderBoards(cur); return true; }
   if (phone.matches && document.body.dataset.sheet === 'full') { sheet('half'); return true; }
   return false;
 };
