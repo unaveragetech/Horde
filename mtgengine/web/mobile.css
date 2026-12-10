@@ -105,7 +105,7 @@
   body[data-tab] aside{height:auto!important}
   #fxsay{height:15px}#fxsay div:nth-last-child(n+2){display:none}
 }
-#updbar{position:fixed;left:8px;right:8px;bottom:8px;z-index:70;display:flex;gap:8px;align-items:center;background:#241d52;border:1px solid #e3b960;border-radius:10px;padding:8px 10px}#updbar span{flex:1}
+
 @media (max-width:800px), (max-height:500px){
   body.menu #setupbtn,body.menu #setupbtn~*{order:-1}   /* menu buttons first, playback controls after */
   body.menu #fx,body.menu #fxsvg{display:none}
