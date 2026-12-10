@@ -3,6 +3,19 @@
   "site": "https://unaveragetech.github.io/Horde/",
   "releases": [
     {
+      "version": "0.1.4",
+      "versionCode": 5,
+      "tag": "v0.1.4",
+      "date": "2026-12-10T23:24:31Z",
+      "apk": "Horde-v0.1.4.apk",
+      "size": 156159663,
+      "sha256": "8eb635f54bd435efcce70fce9cac9bd05621699d8c950dd1216e5c05f1224e69",
+      "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.4",
+      "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.4/Horde-v0.1.4.apk",
+      "notes": "## Horde 0.1.4: bigger pop-ups, easy to close\n\n- Pinch any pop-up window to zoom in (up to 4x), then drag to move around it\n- Every pop-up now has an ✕ in its corner to close it\n- The app tells you when a new version is out and opens the releases page for you to download it\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
+      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+    },
+    {
       "version": "0.1.3",
       "versionCode": 4,
       "tag": "v0.1.3",
@@ -12,8 +25,7 @@
       "sha256": "3c2c4ab38ea525aefdc91435b8a9bf056f5f24d4a2e993ea6fdc21dd055284ae",
       "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.3",
       "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.3/Horde-v0.1.3.apk",
-      "notes": "## Horde 0.1.3: see the whole table again\n\n- All four players' boards are on screen at once on phones\n- Combat arrows, spells and card effects play across the table as they do on desktop\n- Tap a board to enlarge it; the other three stay in view\n- The play-by-play has its own line, so it no longer covers cards\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
-      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+      "notes": "## Horde 0.1.3: see the whole table again\n\n- All four players' boards are on screen at once on phones\n- Combat arrows, spells and card effects play across the table as they do on desktop\n- Tap a board to enlarge it; the other three stay in view\n- The play-by-play has its own line, so it no longer covers cards\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n"
     },
     {
       "version": "0.1.2",
