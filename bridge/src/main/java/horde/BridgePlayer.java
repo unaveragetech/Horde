@@ -18,9 +18,12 @@ import java.util.*;
 public class BridgePlayer extends ComputerPlayer7 {
     static int askId = 0;
     boolean autoPass = false;
+    /** What the player has opted in to having done for them: draw, untap, mana, pass. Nothing until they say so. */
+    Set<String> optin = new HashSet<>();
+    private static final java.util.regex.Pattern OPTIN = java.util.regex.Pattern.compile("\"optin\":\"([a-z,]*)\"");
 
     public BridgePlayer(String name, RangeOfInfluence range, int skill) { super(name, range, skill); }
-    public BridgePlayer(BridgePlayer p) { super(p); this.autoPass = p.autoPass; }
+    public BridgePlayer(BridgePlayer p) { super(p); this.autoPass = p.autoPass; this.optin = new HashSet<>(p.optin); }
     @Override public BridgePlayer copy() { return new BridgePlayer(this); }
 
     /** options: {id, label}; returns chosen indexes; -1 means "pass / none". */
@@ -36,6 +39,8 @@ public class BridgePlayer extends ComputerPlayer7 {
             String line = Io.read();
             if (line == null) { game.getPlayer(getId()).concede(game); return new ArrayList<>(); }
             if (line.contains("\"auto\":true")) autoPass = true;
+            java.util.regex.Matcher m = OPTIN.matcher(line);
+            if (m.find()) optin = new HashSet<>(Arrays.asList(m.group(1).split(",")));
             if (line.contains("\"concede\"")) { concede(game); return new ArrayList<>(); }
             if (line.contains("\"id\":" + id + ",") || line.contains("\"id\":" + id + "}")) return J.ints(line, "choice");
         }
@@ -63,18 +68,78 @@ public class BridgePlayer extends ComputerPlayer7 {
         boolean myMain = game.isActivePlayer(playerId)
                 && (game.getTurnStepType() == PhaseStep.PRECOMBAT_MAIN || game.getTurnStepType() == PhaseStep.POSTCOMBAT_MAIN);
         if (!game.getStack().isEmpty() || myMain) autoPass = false;
-        if (playable.isEmpty() || (autoPass && game.getStack().isEmpty())) { pass(game); return false; }
+        if ((autoPass && game.getStack().isEmpty()) || (playable.isEmpty() && optin.contains("pass"))) { pass(game); return false; }
         List<String[]> opts = new ArrayList<>();
         for (ActivatedAbility a : playable) {
             MageObject o = game.getObject(a.getSourceId());
             String cost = a.getManaCostsToPay() == null ? "" : a.getManaCostsToPay().getText();
             opts.add(new String[]{a.getId().toString(), (o == null ? "" : o.getName()) + " — " + J.strip(a.toString()) + (cost.isEmpty() ? "" : " [" + cost + "]")});
         }
-        String where = game.getStack().isEmpty() ? "You have priority." : "Respond to the stack, or pass to let the top object resolve.";
+        String where = playable.isEmpty() ? "Nothing you can play right now. Pass priority to continue."
+                : game.getStack().isEmpty() ? "You have priority." : "Respond to the stack, or pass to let the top object resolve.";
         List<Integer> r = ask(game, "priority", where, opts, 0, 1);
         if (r.isEmpty() || r.get(0) < 0 || r.get(0) >= playable.size()) { pass(game); return false; }
         activateAbility(playable.get(r.get(0)), game);
         return true;
+    }
+
+    // ---- the chores of a turn: the player does them unless they have opted in
+
+    @Override
+    public int drawCards(int num, Ability source, Game game, mage.game.events.GameEvent originalEvent) {
+        // opening hands and mulligans happen before the first step
+        if (num > 0 && game.getTurnStepType() != null && !optin.contains("draw") && getLibrary().size() > 0) {
+            MageObject o = source == null ? null : game.getObject(source.getSourceId());
+            String what = num == 1 ? "a card" : num + " cards";
+            ask(game, "draw", (o == null ? "Draw step: draw " + what : o.getName() + " has you draw " + what) + " from your library.",
+                    List.<String[]>of(new String[]{"draw", "Draw " + what}), 1, 1);
+        }
+        return super.drawCards(num, source, game, originalEvent);
+    }
+
+    @Override
+    public void untap(Game game) {
+        if (!optin.contains("untap") && game.getBattlefield().getAllActivePermanents(playerId).stream().anyMatch(Permanent::isTapped))
+            ask(game, "untap", "Untap step: untap your permanents.", List.<String[]>of(new String[]{"untap", "Untap all my permanents"}), 1, 1);
+        super.untap(game);
+    }
+
+    @Override
+    public boolean playMana(Ability ability, mage.abilities.costs.mana.ManaCost unpaid, String promptText, Game game) {
+        if (optin.contains("mana")) return super.playMana(ability, unpaid, promptText, game);
+        List<String[]> opts = new ArrayList<>();
+        List<mage.abilities.mana.ActivatedManaAbilityImpl> moves = new ArrayList<>();
+        for (Permanent p : game.getBattlefield().getAllActivePermanents(playerId))
+            for (mage.abilities.mana.ActivatedManaAbilityImpl m : getUseableManaAbilities(p, mage.constants.Zone.BATTLEFIELD, game).values()) {
+                moves.add(m);
+                opts.add(new String[]{p.getId().toString(), p.getName() + " — " + J.strip(m.getRule())});
+            }
+        List<mage.constants.ManaType> pool = new ArrayList<>();
+        for (mage.constants.ManaType t : mage.constants.ManaType.values())
+            if (getManaPool().get(t) > 0) { pool.add(t); opts.add(new String[]{"pool", "Spend " + t.toString().toLowerCase() + " mana already in your pool"}); }
+        // convoke, delve and the like have no source to tap: only then does the tutor offer to pay
+        boolean tutorPays = moves.isEmpty() && pool.isEmpty();
+        if (tutorPays) opts.add(new String[]{"tutor", "Let the tutor pay the rest"});
+        opts.add(new String[]{"cancel", "Cancel: don't pay for this"});
+        MageObject o = game.getObject(ability.getSourceId());
+        List<Integer> r = ask(game, "mana", "Tap for mana to pay " + unpaid.getText() + (o == null ? "" : " for " + o.getName()) + ".", opts, 1, 1);
+        int i = r.isEmpty() ? -1 : r.get(0);
+        if (i >= 0 && i < moves.size()) return activateAbility(moves.get(i), game) || isInGame();
+        if (i >= moves.size() && i < moves.size() + pool.size()) { getManaPool().unlockManaType(pool.get(i - moves.size())); return true; }
+        if (tutorPays && i == 0) return super.playMana(ability, unpaid, promptText, game);
+        return false;
+    }
+
+    @Override
+    public int announceX(int min, int max, String message, Game game, Ability source, boolean isManaPay) {
+        return numberAsk(game, J.strip(message), min, max);
+    }
+
+    @Override
+    public boolean choosePile(Outcome outcome, String message, List<? extends mage.cards.Card> pile1, List<? extends mage.cards.Card> pile2, Game game) {
+        java.util.function.Function<List<? extends mage.cards.Card>, String> names = l -> l.isEmpty() ? "(empty)" : l.stream().map(MageObject::getName).collect(java.util.stream.Collectors.joining(", "));
+        List<Integer> r = ask(game, "choice", J.strip(message), List.of(new String[]{"1", "Pile 1: " + names.apply(pile1)}, new String[]{"2", "Pile 2: " + names.apply(pile2)}), 1, 1);
+        return r.isEmpty() || r.get(0) == 0;
     }
 
     @Override

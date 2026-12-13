@@ -198,7 +198,7 @@ def make_handler(holder: dict, token: str = ""):
                 self._json({"decks": deck_list(), "cfg": holder["cfg"], "running": {"human": holder["b"].human_deck, "ai": holder["b"].ai_decks, "skills": holder["b"].skills}})
             elif path == "/rules":
                 self._json({"rules": rules_search(urllib.parse.unquote_plus(q.get("q", "")))})
-            elif path in ("/learn.js", "/coach.js", "/play.js", "/lesson.js", "/decks.js", "/fx.js", "/build.js", "/theme.css", "/mobile.js", "/mobile.css", "/apkship_update.js", "/sound.js", "/popups.js", "/update.js"):
+            elif path in ("/learn.js", "/coach.js", "/play.js", "/lesson.js", "/decks.js", "/fx.js", "/build.js", "/theme.css", "/mobile.js", "/mobile.css", "/apkship_update.js", "/sound.js", "/popups.js", "/update.js", "/auto.js"):
                 body = (WEB / path[1:]).read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8")
@@ -254,7 +254,7 @@ def make_handler(holder: dict, token: str = ""):
             data = json.loads(self.rfile.read(n) or b"{}")
             bridge = holder["b"]
             if self.path == "/answer":
-                self._json({"ok": bridge.answer(data["id"], data.get("choice", []), bool(data.get("auto")))})
+                self._json({"ok": bridge.answer(data["id"], data.get("choice", []), bool(data.get("auto")), str(data.get("optin", "")))})
             elif self.path == "/restart":
                 if data.get("cfg"):
                     holder["cfg"] = data["cfg"]

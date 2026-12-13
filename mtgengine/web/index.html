@@ -268,7 +268,7 @@ function renderLayers(s){
   prevLayerKeys=keys;}
 function showAsk(a){
   cur._askShown=a.id;sel=new Set();$('askbox').style.display='block';
-  $('askh').textContent={priority:'You have priority',attackers:'Declare attackers',blockers:'Declare blockers',forceblock:'Choose their blockers',target:'Choose target(s)',mulligan:'Mulligan',use:'Decision',defender:'Choose defender',cards:'Choose card(s)',amount:'Choose a number',choice:'Choose',mode:'Choose a mode',order:'Order your triggers',replacement:'Order replacement effects'}[a.kind]||'Decision';
+  $('askh').textContent={priority:'You have priority',attackers:'Declare attackers',blockers:'Declare blockers',forceblock:'Choose their blockers',target:'Choose target(s)',mulligan:'Mulligan',use:'Decision',defender:'Choose defender',cards:'Choose card(s)',amount:'Choose a number',choice:'Choose',mode:'Choose a mode',order:'Order your triggers',replacement:'Order replacement effects',draw:'Draw',untap:'Untap step',mana:'Pay the cost'}[a.kind]||'Decision';
   $('askp').textContent=a.prompt;
   $('opts').innerHTML=a.options.map(o=>`<button class="opt" data-i="${o.i}">${o.label}</button>`).join('');
   const multi=a.max>1;
@@ -277,7 +277,8 @@ function showAsk(a){
     if(a.kind==='priority'){send(a,[i]);return;}
     if(sel.has(i)){sel.delete(i);b.classList.remove('sel');}else{if(sel.size>=a.max)return;sel.add(i);b.classList.add('sel');}});
   let btn='';
-  if(a.kind==='priority')btn=`<button class="go" id="pass">Pass priority</button><button class="go alt" id="auto">Pass until something happens</button>`;
+  if(a.kind==='mana'||a.kind==='draw'||a.kind==='untap')btn='';
+  else if(a.kind==='priority')btn=`<button class="go" id="pass">Pass priority</button><button class="go alt" id="auto">Pass until something happens</button>`;
   else if(multi||a.min===0){
     // declining must be its own clearly named button, never "Block with selected" with nothing selected
     const none={blockers:"Don't block — take the damage",attackers:"Don't attack"}[a.kind];
@@ -292,7 +293,8 @@ function showAsk(a){
 async function send(a,choice,auto){
   if(window.Coach&&!(await Coach.gate(a,choice,auto)))return;
   $('askbox').style.display='none';pendingAsk=null;
-  await fetch('/answer',{method:'POST',body:JSON.stringify({id:a.id,choice,auto:!!auto})});}
+  await fetch('/answer',{method:'POST',body:JSON.stringify({id:a.id,choice,auto:!!auto,optin:window.Auto?Auto.list():''})});
+  if(window.Auto)Auto.answered(a);}
 // clicked = the player asked (an event is passed); the idle timer calls with nothing and must not move their scroll
 async function tutor(clicked){
   const box=$('tutor'),show=h=>{$('tips').innerHTML=h;if(clicked){$('askbox').after(box);box.scrollIntoView({behavior:'smooth',block:'nearest'});}};
@@ -305,5 +307,5 @@ let idle=null;setInterval(()=>{if(pendingAsk&&$('askbox').style.display==='block
 $('concede').onclick=async()=>{if(confirm('Concede this game?'))await fetch('/concede',{method:'POST',body:'{}'});};
 poll();pump();
 </script>
-<script src="/learn.js"></script><script src="/coach.js"></script><script src="/play.js"></script><script src="/lesson.js"></script><script src="/decks.js"></script><script src="/fx.js"></script><script src="/build.js"></script><link rel="stylesheet" href="/mobile.css"><script src="/mobile.js"></script><script src="/sound.js"></script><script src="/popups.js"></script><script src="/update.js"></script>
+<script src="/learn.js"></script><script src="/coach.js"></script><script src="/play.js"></script><script src="/lesson.js"></script><script src="/decks.js"></script><script src="/fx.js"></script><script src="/build.js"></script><link rel="stylesheet" href="/mobile.css"><script src="/mobile.js"></script><script src="/sound.js"></script><script src="/auto.js"></script><script src="/popups.js"></script><script src="/update.js"></script>
 </body></html>

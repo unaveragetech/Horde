@@ -124,7 +124,7 @@ class XMageBridge:
             return {"events": evs, "seq": self.base + len(self.events), "ask": self.ask,
                     "ended": self.ended, "dropped": since < self.base}
 
-    def answer(self, ask_id: int, choice: list[int], auto: bool = False):
+    def answer(self, ask_id: int, choice: list[int], auto: bool = False, optin: str = ""):
         with self.lock:
             if not self.ask or self.ask.get("id") != ask_id:
                 return False
@@ -132,6 +132,7 @@ class XMageBridge:
         msg = {"t": "answer", "id": ask_id, "choice": choice}
         if auto:
             msg["auto"] = True
+        msg["optin"] = ",".join(k for k in ("draw", "untap", "mana", "pass") if k in optin.split(","))
         self.proc.stdin.write(json.dumps(msg, separators=(",", ":")) + "\n")
         self.proc.stdin.flush()
         return True

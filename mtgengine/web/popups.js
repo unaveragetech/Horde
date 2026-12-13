@@ -13,6 +13,7 @@ const POPUPS = [
   // closing the coach's warning always takes the safe choice: go back and change the move
   { id: 'hey', box: '.win', close: press('#hychange, #hygot') },
   { id: 'lesson', box: '.win', close: () => Lesson.close() },
+  { id: 'autopop', box: '.win', close: press('#autono, #autodone') },
   { id: 'offer', box: ':scope > div', close: press('#oskip') },
   { id: 'build', box: '.win', close: press('#bclose') },
   { id: 'decks', box: '.win', close: press('#dclose') },
@@ -28,7 +29,7 @@ const style = document.createElement('style');
 style.textContent = `#popx{position:fixed;z-index:75;display:none;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #e3b960;background:#171244f2;color:#ffe9ad;font:700 17px/32px system-ui,sans-serif;text-align:center;box-shadow:0 3px 12px #000c;cursor:pointer}
 #lclose,#sx,#dclose,#spclose,#bclose{display:none!important}
 #learn .whead,#setup .whead,#decks .whead,#build .whead,#soundpanel .whead{padding-right:36px}
-@media (pointer:coarse){#insp{pointer-events:auto!important}#insp,#zone,#learn,#setup,#tutov,#lesson,#offer,#decks,#build,#hey,#soundpanel,#updpop{touch-action:pan-x pan-y}}`;
+@media (pointer:coarse){#insp{pointer-events:auto!important}#insp,#zone,#learn,#setup,#tutov,#lesson,#offer,#decks,#build,#hey,#soundpanel,#updpop,#autopop{touch-action:pan-x pan-y}}`;
 document.head.append(style);
 
 const x = document.createElement('button');
