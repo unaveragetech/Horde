@@ -3,6 +3,19 @@
   "site": "https://unaveragetech.github.io/Horde/",
   "releases": [
     {
+      "version": "0.1.5",
+      "versionCode": 6,
+      "tag": "v0.1.5",
+      "date": "2026-12-13T06:23:30Z",
+      "apk": "Horde-v0.1.5.apk",
+      "size": 156176051,
+      "sha256": "724175b5dd8271abcf46f1966278b12d30dec70ac01966a767c4e53c1d794539",
+      "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.5",
+      "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.5/Horde-v0.1.5.apk",
+      "notes": "## Horde 0.1.5: you take your own turn\n\n- Draw from your deck yourself: a new pile beside your hand shows how many cards are left\n- Untap your permanents and tap your own lands to pay for things\n- Pass priority yourself, even when there is nothing to play\n- The tutor offers to take a chore over once you have done it a few times; nothing is automated unless you say yes\n- Change your choices any time under ⚙ Automation\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
+      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+    },
+    {
       "version": "0.1.4",
       "versionCode": 5,
       "tag": "v0.1.4",
@@ -12,8 +25,7 @@
       "sha256": "8eb635f54bd435efcce70fce9cac9bd05621699d8c950dd1216e5c05f1224e69",
       "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.4",
       "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.4/Horde-v0.1.4.apk",
-      "notes": "## Horde 0.1.4: bigger pop-ups, easy to close\n\n- Pinch any pop-up window to zoom in (up to 4x), then drag to move around it\n- Every pop-up now has an ✕ in its corner to close it\n- The app tells you when a new version is out and opens the releases page for you to download it\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
-      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+      "notes": "## Horde 0.1.4: bigger pop-ups, easy to close\n\n- Pinch any pop-up window to zoom in (up to 4x), then drag to move around it\n- Every pop-up now has an ✕ in its corner to close it\n- The app tells you when a new version is out and opens the releases page for you to download it\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n"
     },
     {
       "version": "0.1.3",
