@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import functools
 import json
+import math
 import re
 import threading
 import time
@@ -51,6 +52,11 @@ THEMES = {
     "graveyard": ("Graveyard", r"\bmill|discard (a|your)|surveil", r"from (your|a) graveyard", "First fill the graveyard, then use it as a second hand."),
     "etb": ("Enter-the-battlefield", r"when(ever)? [^.]*enters[^.]*,", r"exile [^.]*return (it|that card|them) to the battlefield|triggers an additional time", "Blinking or doubling lets you reuse an enter ability."),
     "attack": ("Attacking", r"haste|can't be blocked|menace|flying|extra combat|additional combat", r"whenever [^.]*attacks?|deals combat damage to a player", "Evasion and haste make sure your attack triggers actually happen."),
+    "landfall": ("Lands matter", r"search your library for [^.]*land|additional land|land cards? from your (hand|graveyard) onto", r"landfall|whenever (a|one or more) lands? [^.]*enters|for each land you control", "Extra land drops and land search trigger every landfall payoff again."),
+    "discard": ("Discard", r"discard (a|one|two|your hand|that card)|each (player|opponent) discards", r"whenever [^.]*discards?|madness", "Looting and discard outlets turn dead cards into triggers."),
+    "enchantments": ("Enchantments", r"enchantment (card|spell|token)|\bAura\b", r"constellation|whenever [^.]*enchantment|for each enchantment|enchanted creature you control", "Each enchantment feeds the payoffs, so auras and static effects do double duty."),
+    "equipment": ("Equipment", r"\bequip\b|equipment card", r"equipped creatures?|whenever [^.]*(becomes equipped|equipment)|for each equipment|equipment you control", "Gear stays when a creature dies; payoffs reward creatures that carry it."),
+    "flyers": ("Flying", r"create [^.]*with flying|(gains?|have|has) flying", r"creatures? (you control )?with flying", "An air force is hard to block; some cards reward every flyer."),
     "artifacts": ("Artifacts", r"create [^.]*(Treasure|Clue|Food|artifact)", r"whenever (an|one or more) artifacts?|for each artifact|artifacts you control", "Cheap artifacts are the fuel; payoffs count or watch them."),
 }
 
@@ -96,6 +102,13 @@ def leader(spec: str) -> dict | None:
         return None
     return {**cs[0], "name": " + ".join(c["name"] for c in cs), "text": "\n".join(c["text"] for c in cs),
             "ci": "".join(k for k in "WUBRG" if any(k in c["ci"] for c in cs)), "parts": cs}
+
+
+NOBODY = {"name": "", "cost": "", "cmc": 0, "type": "", "text": "", "ci": "WUBRG", "legal": "legal", "parts": []}
+
+
+def boss(spec: str) -> dict | None:
+    return leader(spec) if (spec or "").strip() else NOBODY
 
 
 def partners_for(name: str, q: str = "") -> list[dict]:
@@ -154,7 +167,7 @@ def theme_name(k: str) -> str:
 
 
 def theme_why(k: str) -> str:
-    return f"{k.split(':')[1]}s are the bodies; cards that mention them reward each one." if k.startswith("tribe:") else THEMES[k][3]
+    return f"{plural(k.split(':')[1])} are the bodies; cards that mention them reward each one." if k.startswith("tribe:") else THEMES[k][3]
 
 
 def search_commanders(q: str, limit: int = 30) -> list[dict]:
@@ -305,41 +318,30 @@ def playable(name: str) -> bool:
 def _all_cards() -> tuple:
     """Every legal, engine-supported card the top-up suggestions draw from, cheapest first (loaded once)."""
     rows = _db().execute("select name,mana_cost,cmc,type_line,oracle_text,color_identity,commander_legal from oracle "
-                         "where commander_legal='legal' and layout in ('normal','modal_dfc','adventure') and cmc <= 5 order by cmc, name").fetchall()
+                         "where commander_legal='legal' and layout in ('normal','modal_dfc','adventure','split') order by cmc, name").fetchall()
     return tuple({"name": n, "cost": m or "", "cmc": v or 0, "type": t or "", "text": x or "", "ci": "".join(k for k in "WUBRG" if k in (ci or "")), "legal": lg}
                  for n, m, v, t, x, ci, lg in rows if playable(n) and "Basic" not in (t or ""))
 
 
+@functools.lru_cache(maxsize=1)
+def _by_name() -> dict:
+    return {c["name"]: c for c in _all_cards()}
+
+
+def plural(word: str) -> str:
+    return {"Elf": "Elves", "Dwarf": "Dwarves", "Wolf": "Wolves", "Mouse": "Mice", "Fungus": "Fungi", "Merfolk": "Merfolk", "Octopus": "Octopuses"}.get(word, word + "s")
+
+
+def warm() -> None:
+    """Read every card once in the background, so the first suggestion does not keep the player waiting."""
+    def run():
+        for c in _all_cards():
+            _base(c["name"])
+    threading.Thread(target=run, daemon=True).start()
+
+
 def _legal_for(c: dict, cmdr: dict) -> bool:
     return c["legal"] == "legal" and set(c["ci"]) <= set(cmdr["ci"])
-
-
-def _describe(c: dict, cmdr: dict, tribe: list[str], deck: list[dict], freq: dict, n: int) -> dict:
-    t = tags(c, tribe)
-    wanted = commander_themes(cmdr)
-    why, partners = [], []
-    titles = {k: title for k, title, *_ in CATEGORIES}
-    for r in t["roles"]:
-        why.append(f"Fills the “{titles[r]}” job.")
-    for k, sides in t["themes"].items():
-        match = [d["name"] for d in deck if d["name"] != c["name"] and k in d["_t"]["themes"]
-                 and any(s != x for s in sides for x in d["_t"]["themes"][k])]
-        if k in wanted:
-            why.append(f"{'Feeds' if 'enabler' in sides else 'Pays off'} your commander's {theme_name(k)} theme. {theme_why(k)}")
-        if match:
-            partners.append({"theme": theme_name(k), "cards": match[:6], "why": theme_why(k)})
-    if freq.get(c["name"]) and n:
-        why.append(f"In {freq[c['name']]} of {n} community decks for this commander.")
-    against = []
-    if c["cmc"] >= 6:
-        against.append("Expensive: it will often sit in your hand early.")
-    if re.search(r"enters (the battlefield )?tapped", c["text"], re.I):
-        against.append("Can enter tapped, which slows that turn down.")
-    if not t["roles"] and not any(k in wanted for k in t["themes"]) and "Land" not in c["type"]:
-        against.append("No clear job or link to your commander that I can detect. Ask what it is for.")
-    return {**{k: c[k] for k in ("name", "cost", "cmc", "type", "text")}, "roles": t["roles"], "why": why,
-            "against": against, "partners": partners, "uses": freq.get(c["name"], 0),
-            "fit": sum(2 for k in t["themes"] if k in wanted)}
 
 
 def _load(cards: dict, tribe: list[str]) -> list[dict]:
@@ -352,55 +354,472 @@ def _load(cards: dict, tribe: list[str]) -> list[dict]:
     return out
 
 
-def suggest(commander: str, category: str, cards: dict, freq: list, n: int, q: str = "") -> dict:
+# ------------------------------------------------------------------ the brains: score, relate, compare
+_TARGET = {k: n for k, _t, n, _x in CATEGORIES}
+_TITLE = {k: t for k, t, _n, _x in CATEGORIES}
+
+
+@functools.lru_cache(maxsize=1)
+def _creature_types() -> frozenset:
+    out = set()
+    for (t,) in _db().execute("select type_line from oracle where type_line like '%Creature%—%'"):
+        out.update(w for w in t.split("//")[0].split("—")[-1].split() if len(w) > 2)
+    return frozenset(out)
+
+
+@functools.lru_cache(maxsize=40000)
+def _base(name: str) -> tuple:
+    """Roles and themes of a card on its own, plus the creature types it rewards (worked out once per card)."""
+    c = _by_name().get(name) or card(name)
+    t = tags(c, [])
+    text = _clean(c["text"]).replace(c["name"], "")
+    text = re.sub(r"creates? [^.]*?tokens?", "", text)
+    types = _creature_types()
+    rewards = frozenset(w for w in (re.sub(r"(ves)$", "f", x) if x.endswith("ves") else x.rstrip("s") for x in re.findall(r"\b[A-Z][a-z]+\b", text)) if w in types)
+    body = frozenset(c["type"].split("//")[0].split("—")[-1].split()) if "Creature" in c["type"] else frozenset()
+    return tuple(t["roles"]), {k: tuple(v) for k, v in t["themes"].items()}, rewards, body
+
+
+def _colors_made(c: dict, cmdr: dict) -> int:
+    if re.search(r"any color|any type", c["text"], re.I):
+        return len(cmdr["ci"])
+    made = {k for k in cmdr["ci"] if BASICS[k] in c["type"] or re.search(r"Add [^.]*\{" + k + r"\}", c["text"])}
+    fetch = re.search(r"search your library for ([^.]*?(land|Forest|Plains|Island|Swamp|Mountain)[^.,]*)", c["text"], re.I)
+    if fetch:
+        named = {k for k in BASICS if BASICS[k] in fetch.group(1)}
+        made |= named & set(cmdr["ci"]) if named else set(list(cmdr["ci"])[:2])
+    return len(made)
+
+
+class Context:
+    """Everything a card is judged against: the commander, what is already in the list, and how others build it."""
+
+    def __init__(self, commander: str, cards: dict, freq: list = (), n: int = 0, theme: str = ""):
+        self.theme = theme.strip()
+        self.match = theme_matcher(self.theme)
+        self.cmdr = boss(commander) or NOBODY
+        self.tribe = tribe_of(self.cmdr) if self.cmdr["parts"] else []
+        self.deck = _load(cards, self.tribe)
+        self.have = {d["name"] for d in self.deck} | {c["name"] for c in self.cmdr["parts"]}
+        self.freq, self.n = dict(freq or []), n
+        self.wanted = tags(self.cmdr, self.tribe)["themes"] if self.cmdr["parts"] else {}
+        self.counts = {k: 0 for k, *_ in CATEGORIES}
+        self.sides: dict[str, dict[str, list]] = {}
+        self.rewards: dict[str, list] = {}
+        self.bodies: dict[str, list] = {}
+        for d in self.deck:
+            roles = d["_t"]["roles"]
+            for r in roles:
+                self.counts[r] += d["qty"]
+            if not roles:
+                self.counts["synergy" if set(self.wanted) & set(d["_t"]["themes"]) else "other"] += d["qty"]
+        for d in self.deck + self.cmdr["parts"]:
+            _r, themes, rewards, body = _base(d["name"])
+            for k, ss in themes.items():
+                for side in ss:
+                    self.sides.setdefault(k, {}).setdefault(side, []).append(d["name"])
+            for t in rewards:
+                self.rewards.setdefault(t, []).append(d["name"])
+            for t in body:
+                self.bodies.setdefault(t, []).append(d["name"])
+
+    def judge(self, c: dict) -> dict:
+        roles, themes, rewards, body = _base(c["name"])
+        score, why, against, partners = 0.0, [], [], []
+        land = "Land" in c["type"].split("//")[0]
+        for r in roles:
+            gap = max(0.0, 1 - self.counts[r] / _TARGET[r])
+            score += 0.5 + 2.5 * gap * (0 if r == "lands" else 1)
+            why.append(f"Fills the “{_TITLE[r]}” job" + (f" (you have {self.counts[r]} of about {_TARGET[r]})." if self.deck else "."))
+        for k, ss in themes.items():
+            theirs = self.sides.get(k, {})
+            match = sorted({x for s in ss for other, xs in theirs.items() if other != s for x in xs} - {c["name"]})
+            if k in self.wanted:
+                opposite = any(x != y for x in ss for y in self.wanted[k])
+                score += 4.5 if opposite else 2.5
+                why.append(f"{'Feeds' if 'enabler' in ss else 'Pays off'} your commander's {theme_name(k)} theme. {theme_why(k)}")
+            if match:
+                score += min(3.0, len(match) * 0.35)
+                partners.append({"theme": theme_name(k), "cards": match[:8], "why": theme_why(k)})
+        for t in body:
+            if t in self.rewards:
+                others = sorted(set(self.rewards[t]) - {c["name"]})
+                if others:
+                    score += min(5.0, 1.5 + 0.4 * len(others))
+                    why.append(f"{'An' if t[0] in 'AEIOU' else 'A'} {t}: {len(others)} of your cards reward {plural(t)}.")
+                    partners.append({"theme": t + " tribal", "cards": others[:8], "why": theme_why("tribe:" + t)})
+        for t in rewards:
+            have = sorted(set(self.bodies.get(t, [])) - {c["name"]})
+            if have:
+                score += min(5.0, 0.4 * len(have))
+                why.append(f"Rewards {plural(t)}, and you run {len(have)}.")
+                partners.append({"theme": t + " tribal", "cards": have[:8], "why": theme_why("tribe:" + t)})
+        if self.match and self.match(c):
+            score += 6
+            why.insert(0, f"Fits your “{self.theme}” theme.")
+        uses = self.freq.get(c["name"], 0)
+        if uses and self.n:
+            score += 7 * uses / self.n
+            why.append(f"In {uses} of {self.n} community decks for this commander.")
+        if land:
+            made = _colors_made(c, self.cmdr)
+            score += made * 1.6 if len(self.cmdr["ci"]) > 1 else made * 0.5
+            if made > 1:
+                why.append(f"Makes {made} of your colors.")
+            if re.search(r"spend this mana only", c["text"], re.I):
+                score -= 1.5
+                against.append("Some of its mana can only be spent on certain things.")
+        else:
+            score += 1.0 if c["cmc"] <= 2 else -1.5 if c["cmc"] >= 6 else 0
+        if c["cmc"] >= 6:
+            against.append("Expensive: it will often sit in your hand early.")
+        if re.search(r"enters (the battlefield )?tapped", c["text"], re.I):
+            score -= 1.0
+            against.append("Can enter tapped, which slows that turn down.")
+        if not roles and not partners and not set(themes) & set(self.wanted) and not land:
+            score -= 2
+            against.append("No clear job or link to your deck that I can detect. Ask what it is for.")
+        if self.cmdr["parts"] and not set(c["ci"]) <= set(self.cmdr["ci"]):
+            against.append("Outside your commander's color identity.")
+        if c["legal"] != "legal":
+            against.append("Not legal in Commander.")
+        merged: dict = {}
+        for p in partners:
+            m = merged.setdefault(p["theme"], {**p, "cards": []})
+            m["cards"] = list(dict.fromkeys(m["cards"] + p["cards"]))[:8]
+        partners = list(merged.values())
+        stars = 5 if score >= 11 else 4 if score >= 7.5 else 3 if score >= 4.5 else 2 if score >= 2 else 1
+        names = list(themes) + ["tribe:" + t for t in rewards]
+        return {**{k: c[k] for k in ("name", "cost", "cmc", "type", "text")}, "roles": list(roles), "themes": [theme_name(k) for k in names],
+                "why": why, "against": against, "partners": partners, "uses": uses, "score": round(score, 2), "stars": stars}
+
+
+# ------------------------------------------------------------------ building to a theme, one card at a time
+_ALIASES = {"token": "tokens", "sacrifice": "sacrifice", "aristocrats": "sacrifice", "counter": "counters", "+1/+1": "counters",
+            "spellslinger": "spells", "spells": "spells", "lifegain": "lifegain", "life": "lifegain", "reanimator": "graveyard",
+            "graveyard": "graveyard", "blink": "etb", "attack": "attack", "aggro": "attack", "artifact": "artifacts",
+            "landfall": "landfall", "discard": "discard", "enchantress": "enchantments", "enchantment": "enchantments",
+            "voltron": "equipment", "equipment": "equipment", "flying": "flyers", "flyers": "flyers"}
+
+
+def theme_matcher(theme: str):
+    """A test for "does this card belong to the player's theme", from their own words; None when there is none."""
+    words = [w.lower() for w in re.findall(r"[A-Za-z0-9+/']+", theme or "") if len(w) > 2][:5]
+    words = [w for w in words if w not in ("the", "and", "with", "deck", "theme", "tribal")]
+    if not words:
+        return None
+    types = {t.lower(): t for t in _creature_types()}
+    tribes, keys, plain = set(), set(), []
+    for w in words:
+        single = {"elves": "elf", "dwarves": "dwarf", "wolves": "wolf"}.get(w, w if w in types else w.rstrip("s"))
+        if single in types:
+            tribes.add(types[single])
+        elif w in _ALIASES or w.rstrip("s") in _ALIASES:
+            keys.add(_ALIASES.get(w) or _ALIASES[w.rstrip("s")])
+        else:
+            plain.append(re.compile(r"\b" + re.escape(w.rstrip("s")), re.I))
+
+    def match(c: dict) -> bool:
+        _roles, themes, rewards, body = _base(c["name"])
+        return bool(tribes & (rewards | body)) or bool(keys & set(themes)) or any(p.search(c["name"] + " " + c["type"] + " " + c["text"]) for p in plain)
+
+    return match
+
+
+def theme_commanders(theme: str, limit: int = 12) -> list[dict]:
+    match = theme_matcher(theme)
+    if not match:
+        return []
+    out = []
+    for (name,) in _db().execute("select name from oracle where can_be_commander=1 and commander_legal='legal'"):
+        c = card(name)
+        if c and playable(c["name"]) and match(c):
+            _r, themes, rewards, _b = _base(c["name"])
+            # commanders that reward the theme lead; ones that only happen to belong to it follow
+            payoff = sum(2 for v in themes.values() if "payoff" in v) + 3 * len(rewards)
+            out.append((payoff, -c["cmc"], c))
+    out.sort(key=lambda x: (-x[0], -x[1], x[2]["name"]))
+    return [x[2] for x in out[:limit]]
+
+
+_WHY_SLOT = {"ramp": "Cheap mana comes first: it gets everything else out sooner.", "synergy": "Now the heart of the deck: cards that carry your plan.",
+             "draw": "Keep the cards coming so the plan does not run dry.", "removal": "You need answers for what the others do.",
+             "wipes": "One reset button for when you fall behind.", "lands": "Special lands next; basics come after.",
+             "other": "A way to finish the game.", "all": "The jobs are covered: take the best cards left."}
+
+
+def next_pick(commander: str, cards: dict, theme: str = "", skip: list = (), freq: list = (), n: int = 0) -> dict:
+    """The next slot to fill and three cards to choose between."""
     cmdr = leader(commander)
     if not cmdr:
-        return {"cards": []}
-    tribe = tribe_of(cmdr)
-    deck = _load(cards, tribe)
-    have = {d["name"] for d in deck} | {c["name"] for c in cmdr["parts"]}
-    f = dict(freq or [])
-    wanted = set(commander_themes(cmdr))
-
-    def fits(c):
-        t = tags(c, tribe)
-        if category == "synergy":
-            return "Land" not in c["type"] and bool(wanted & set(t["themes"])) and not t["roles"]
-        if category == "other":
-            return "Land" not in c["type"] and not t["roles"] and not wanted & set(t["themes"])
-        return category in t["roles"]
-
-    pool = {}
-    if q.strip():
-        for (name,) in _db().execute("select name from oracle where name like ? or oracle_text like ? or type_line like ? limit 300", (f"%{q.strip()}%",) * 3):
-            pool[name] = card(name)
+        return {"error": "Choose a commander first."}
+    ctx = Context(commander, cards, freq, n, theme)
+    total = len(cmdr["parts"]) + sum(d["qty"] for d in ctx.deck)
+    if total >= 100:
+        return {"done": True, "total": total}
+    counts = ctx.counts
+    lands = sum(d["qty"] for d in ctx.deck if "Land" in d["type"].split("//")[0])
+    special = sum(d["qty"] for d in ctx.deck if "Land" in d["type"] and "Basic" not in d["type"])
+    cap = min(12, 4 * len(cmdr["ci"])) if len(cmdr["ci"]) > 1 else 4
+    open_slots = [(counts[k] / _TARGET[k], i, k) for i, k in enumerate(("ramp", "synergy", "draw", "removal", "wipes", "other"))
+                  if counts[k] < _TARGET[k]]
+    if special < cap and lands < _TARGET["lands"]:
+        open_slots.append((special / cap, 6, "lands"))
+    if open_slots:
+        slot = min(open_slots)[2]
+    elif lands < _TARGET["lands"]:
+        return {"basics": True, "total": total, "slot": "lands", "why": f"Time for basic lands: {_TARGET['lands'] - lands} more."}
     else:
-        for name in f:
+        slot = "all"
+    seen = set(skip)
+    picks = []
+    for category in (slot, "all"):
+        found = suggest(commander, category, cards, freq, n, limit=3 + len(seen), theme=theme)["cards"]
+        picks = [c for c in found if c["name"] not in seen][:3]
+        if picks:
+            break
+    return {"slot": slot, "why": _WHY_SLOT[slot], "options": picks, "total": total,
+            "have": counts.get(slot), "target": _TARGET.get(slot)}
+
+
+def _category_fit(ctx: Context, c: dict, category: str) -> bool:
+    roles, themes, rewards, body = _base(c["name"])
+    land = "Land" in c["type"].split("//")[0]
+    linked = bool(set(themes) & set(ctx.wanted)) or bool(body & set(ctx.tribe)) or bool(rewards & set(ctx.tribe))
+    if category == "synergy":
+        return not land and linked and not roles
+    if category == "other":
+        return not land and not roles and not linked
+    return category in ("", "all") or category in roles
+
+
+def _wanted_type(c: dict, kind: str) -> bool:
+    return not kind or kind in c["type"]
+
+
+def suggest(commander: str, category: str, cards: dict, freq: list, n: int, q: str = "", kind: str = "",
+            maxcmc: int | None = None, sort: str = "fit", limit: int = 36, theme: str = "") -> dict:
+    ctx = Context(commander, cards, freq, n, theme)
+    cmdr = ctx.cmdr
+
+    def allowed(c):
+        return (c["name"] not in ctx.have and _legal_for(c, cmdr) and _wanted_type(c, kind)
+                and (maxcmc is None or c["cmc"] <= maxcmc) and _category_fit(ctx, c, category))
+
+    pool: dict = {}
+    if q.strip():
+        words = [w for w in q.split() if w][:6]
+        cond = " and ".join("(name like ? or oracle_text like ? or type_line like ?)" for _ in words)
+        args = [f"%{w}%" for w in words for _ in range(3)]
+        for (name,) in _db().execute(f"select name from oracle where {cond} order by (name like ?) desc, name limit 600", args + [q.strip() + "%"]):
             c = card(name)
-            if c and fits(c):
+            if c and allowed(c) and playable(c["name"]):
                 pool[c["name"]] = c
-        if len(pool) < 24:  # top up from the whole card database: on-color, cheap first
-            for c in _all_cards():
-                if c["name"] not in pool and _legal_for(c, cmdr) and fits(c):
-                    pool[c["name"]] = c
-                    if len(pool) >= 80:
-                        break
-    items = [_describe(c, cmdr, tribe, deck, f, n) for c in pool.values() if c and c["name"] not in have and _legal_for(c, cmdr) and playable(c["name"])]
-    items.sort(key=lambda x: (-x["uses"], -x["fit"], x["cmc"], x["name"]))
-    return {"cards": items[:24]}
+    else:
+        for name in ctx.freq:
+            c = card(name)
+            if c and allowed(c) and playable(c["name"]) and "Basic" not in c["type"]:
+                pool[c["name"]] = c
+        for c in _all_cards():
+            if allowed(c):
+                pool[c["name"]] = c
+    items = [ctx.judge(c) for c in pool.values()]
+    orders = {"fit": lambda x: (-x["score"], x["cmc"], x["name"]), "cheap": lambda x: (x["cmc"], -x["score"], x["name"]),
+              "popular": lambda x: (-x["uses"], -x["score"], x["name"]), "name": lambda x: x["name"]}
+    items.sort(key=orders.get(sort, orders["fit"]))
+    return {"cards": items[:limit], "total": len(items)}
+
+
+def related(commander: str, name: str, cards: dict, freq: list = (), n: int = 0) -> dict:
+    """Cards that work with one particular card, grouped by the way they work together."""
+    base = card(name)
+    if not base:
+        return {"error": "unknown card", "groups": []}
+    ctx = Context(commander, cards, freq, n)
+    _roles, themes, rewards, body = _base(base["name"])
+    wants: list = []          # (title, why, test)
+    for k, sides in themes.items():
+        need = "payoff" if "enabler" in sides else "enabler"
+        wants.append((f"{theme_name(k)}: {need}s for it", theme_why(k), lambda t, r, b, k=k, need=need: need in t.get(k, ())))
+        if len(sides) == 2:
+            wants.append((f"{theme_name(k)}: enablers for it", theme_why(k), lambda t, r, b, k=k: "enabler" in t.get(k, ())))
+    for t in sorted(rewards)[:3]:
+        wants.append((f"{plural(t)} it rewards", theme_why("tribe:" + t), lambda th, r, b, t=t: t in b))
+    for t in sorted(body)[:3]:
+        wants.append((f"Cards that reward {plural(t)}", theme_why("tribe:" + t), lambda th, r, b, t=t: t in r))
+    found = [[] for _ in wants]
+    for c in _all_cards():
+        if c["name"] == base["name"] or c["name"] in ctx.have or not _legal_for(c, ctx.cmdr):
+            continue
+        _r, th, rw, bd = _base(c["name"])
+        for i, (_t, _w, test) in enumerate(wants):
+            if test(th, rw, bd):
+                found[i].append(c)
+    groups = []
+    for (title, why, _test), pool in zip(wants, found):
+        best = sorted((ctx.judge(c) for c in pool), key=lambda x: (-x["score"], x["cmc"], x["name"]))[:8]
+        if best:
+            groups.append({"title": title, "why": why, "cards": best})
+    return {"card": ctx.judge(base), "groups": groups[:6], "inDeck": base["name"] in ctx.have}
+
+
+def compare_cards(commander: str, names: list, cards: dict, freq: list = (), n: int = 0) -> dict:
+    ctx = Context(commander, cards, freq, n)
+    rows = [ctx.judge(c) for c in (card(x) for x in names[:4]) if c]
+    notes = []
+    if len(rows) > 1:
+        best = max(rows, key=lambda r: r["score"])
+        cheap = min(rows, key=lambda r: r["cmc"])
+        notes.append(f"For this deck {best['name']} fits best.")
+        if cheap["name"] != best["name"] and cheap["cmc"] < best["cmc"]:
+            notes.append(f"{cheap['name']} is cheaper (mana value {cheap['cmc']:g} against {best['cmc']:g}), so it comes down earlier.")
+        jobs = [set(r["roles"]) for r in rows]
+        if not set.intersection(*jobs):
+            notes.append("They do different jobs, so this is not a straight swap.")
+    for r in rows:
+        r["inDeck"] = r["name"] in ctx.have
+    return {"cards": rows, "notes": notes}
+
+
+def summary(commander: str, cards: dict) -> dict:
+    a = analyze(commander, cards)
+    deck = a["cards"]
+    spells = [(d["cmc"], d["qty"]) for d in deck if "Land" not in d["type"].split("//")[0]]
+    n = sum(q for _c, q in spells)
+    types: dict = {}
+    for d in deck:
+        kind = next((k for k in ("Land", "Creature", "Planeswalker", "Instant", "Sorcery", "Artifact", "Enchantment") if k in d["type"].split("//")[0]), "Other")
+        types[kind] = types.get(kind, 0) + d["qty"]
+    return {"commander": commander, "total": a["total"], "counts": a["counts"], "curve": a["curve"], "types": types,
+            "avg": round(sum(c * q for c, q in spells) / n, 2) if n else 0, "themes": [c["theme"] for c in a["combos"]],
+            "odds": a["odds"], "names": {d["name"]: d["qty"] for d in deck}}
+
+
+def compare_decks(commander: str, cards: dict, deck_id: str) -> dict:
+    other = load_deck(deck_id)
+    if other.get("error"):
+        return other
+    a, b = summary(commander, cards), summary(other["commander"], other["cards"])
+    ctx = Context(commander, cards)
+    theirs = [ctx.judge(card(x)) for x in b["names"] if x not in a["names"] and card(x) and "Basic" not in card(x)["type"]]
+    theirs = [x for x in theirs if _legal_for(card(x["name"]), ctx.cmdr)]
+    theirs.sort(key=lambda x: -x["score"])
+    return {"a": a, "b": b, "name": other["id"], "shared": sorted(set(a["names"]) & set(b["names"])),
+            "onlyA": sorted(set(a["names"]) - set(b["names"])), "onlyB": theirs[:30]}
+
+
+def compare_many(decks: list) -> dict:
+    """Up to four lists side by side. Each entry is {name, commander, cards} or {id} for a deck on the table."""
+    out = []
+    for d in decks[:4]:
+        if d.get("id"):
+            x = load_deck(d["id"])
+            if x.get("error"):
+                continue
+            d = {**x, "name": x["id"]}
+        s = summary(d.get("commander", ""), d.get("cards", {}))
+        s["name"] = d.get("name") or d.get("commander") or "list"
+        out.append(s)
+    shared = sorted(set.intersection(*[set(s["names"]) for s in out])) if len(out) > 1 else []
+    return {"decks": out, "shared": shared}
+
+
+def saved_decks() -> list[dict]:
+    out = []
+    for f in sorted((BRIDGE / "decks").glob("*.txt")):
+        cmd = [re.sub(r"^SB:\s*\d+\s*", "", ln).strip() for ln in f.read_text(encoding="utf-8").splitlines() if ln.startswith("SB:")]
+        out.append({"id": f.stem, "commander": " + ".join(cmd), "mine": f.stem.startswith("my_")})
+    return out
+
+
+def import_text(text: str) -> dict:
+    """A pasted list: '1 Sol Ring' or 'Sol Ring' per line; 'SB:' or a 'Commander' heading marks the commander."""
+    cards: dict = {}
+    cmd, unknown, zone = [], [], "deck"
+    for raw in str(text).splitlines()[:400]:
+        line = raw.strip()
+        if not line or line.startswith(("#", "//")):
+            continue
+        head = line.rstrip(":").lower()
+        if head in ("commander", "commanders", "deck", "mainboard", "sideboard", "maybeboard"):
+            zone = "commander" if head.startswith("commander") else "skip" if head in ("sideboard", "maybeboard") else "deck"
+            continue
+        sb = line.upper().startswith("SB:")
+        if sb:
+            line = line[3:].strip()
+        m = re.match(r"(?:(\d+)\s*[xX]?\s+)?(.+?)(?:\s+\([A-Z0-9]{2,6}\)\s*[\w-]*)?(?:\s+\*\w+\*)?$", line)
+        qty, name = int(m.group(1) or 1), m.group(2).strip()
+        c = card(name)
+        if not c:
+            unknown.append(name)
+        elif sb or zone == "commander":
+            cmd.append(c["name"])
+        elif zone != "skip":
+            cards[c["name"]] = cards.get(c["name"], 0) + min(qty, 99)
+    spec = " + ".join(cmd[:2])
+    if spec and not leader(spec):
+        spec = cmd[0] if leader(cmd[0]) else ""
+    for x in cmd:
+        if x not in parts(spec):
+            cards[x] = cards.get(x, 0) + 1
+    return {"commander": spec, "cards": cards, "unknown": unknown[:20]}
+
+
+def load_deck(deck_id: str) -> dict:
+    f = BRIDGE / "decks" / f"{deck_id}.txt"
+    if not re.fullmatch(r"[a-z0-9_]+", deck_id or "") or not f.exists():
+        return {"error": "unknown deck"}
+    return {"id": deck_id, **import_text(f.read_text(encoding="utf-8"))}
+
+
+def complete(commander: str, cards: dict, freq: list = (), n: int = 0) -> dict:
+    """Fill the gaps up to 100 cards with the best-scoring picks, job by job, then basic lands."""
+    cmdr = leader(commander)
+    if not cmdr:
+        return {"add": {}, "error": "Choose a commander first."}
+    deck = dict(cards)
+
+    def total():
+        return len(cmdr["parts"]) + sum(deck.values())
+
+    def take(category: str, want: int):
+        want = min(want, 100 - total())
+        if want > 0:
+            for x in suggest(commander, category, deck, freq, n, limit=want)["cards"]:
+                deck[x["name"]] = 1
+
+    for category in ("ramp", "draw", "removal", "wipes", "synergy"):
+        take(category, _TARGET[category] - Context(commander, deck).counts[category])
+    lands = Context(commander, deck).counts["lands"]
+    special = min(12, 4 * len(cmdr["ci"])) if len(cmdr["ci"]) > 1 else 4
+    take("lands", min(special, _TARGET["lands"] - lands))
+    for name, q in basics_for(commander, deck, _TARGET["lands"])["add"].items():
+        deck[name] = deck.get(name, 0) + q
+    take("synergy", 100)
+    take("all", 100)
+    return {"add": {k: v - cards.get(k, 0) for k, v in deck.items() if v > cards.get(k, 0)}}
+
+
+def _odds(deck_size: int, hits: int, draws: int, at_least: int) -> int:
+    """Chance, in percent, of seeing at least `at_least` of `hits` cards in `draws` cards (hypergeometric)."""
+    if deck_size < draws or deck_size <= 0:
+        return 0
+    miss = sum(math.comb(hits, k) * math.comb(deck_size - hits, draws - k) for k in range(at_least))
+    return round(100 * (1 - miss / math.comb(deck_size, draws)))
 
 
 def analyze(commander: str, cards: dict, freq: list = (), n: int = 0) -> dict:
-    cmdr = leader(commander)
+    cmdr = boss(commander)
     if not cmdr:
         return {"error": "unknown commander"}
-    tribe = tribe_of(cmdr)
+    tribe = tribe_of(cmdr) if cmdr["parts"] else []
     deck = _load(cards, tribe)
+    ctx = Context(commander, cards, freq, n)
     counts = {k: 0 for k, *_ in CATEGORIES}
     curve, sources, pips = [0] * 8, {k: 0 for k in cmdr["ci"]}, {k: 0 for k in cmdr["ci"]}
     themes: dict[str, dict] = {}
     problems, rows = [f"{n}: not found in the card database" for n in cards if not card(n)], []
-    wanted = set(commander_themes(cmdr))
+    wanted = set(commander_themes(cmdr)) if cmdr["parts"] else set()
     for d in deck:
         t, q = d["_t"], d["qty"]
         for r in t["roles"]:
@@ -425,7 +844,7 @@ def analyze(commander: str, cards: dict, freq: list = (), n: int = 0) -> dict:
             problems.append(f"{d['name']} is outside {cmdr['name']}'s color identity")
         if q > 1 and "Basic" not in d["type"] and "any number of cards named" not in d["text"]:
             problems.append(f"{d['name']}: only one copy is allowed")
-        rows.append({"name": d["name"], "qty": q, "cmc": d["cmc"], "type": d["type"], "roles": t["roles"]})
+        rows.append({"name": d["name"], "qty": q, "cost": d["cost"], "score": ctx.judge(d)["score"], "cmc": d["cmc"], "type": d["type"], "roles": t["roles"]})
     total = len(cmdr["parts"]) + sum(d["qty"] for d in deck)
     notes = []
     if total != 100:
@@ -443,7 +862,17 @@ def analyze(commander: str, cards: dict, freq: list = (), n: int = 0) -> dict:
     for c in combos:
         if c["main"] and len(c["enablers"]) + len(c["payoffs"]) >= 8 and (len(c["enablers"]) < 3 or len(c["payoffs"]) < 3):
             notes.append(f"{c['theme']}: {len(c['enablers'])} enablers and {len(c['payoffs'])} payoffs. Balance the two sides.")
-    return {"total": total, "counts": counts, "curve": curve, "sources": sources, "pips": pips, "problems": problems,
+    size = sum(d["qty"] for d in deck)
+    lands = sum(d["qty"] for d in deck if "Land" in d["type"].split("//")[0])
+    odds = []
+    if size >= 40:
+        odds = [["2 or more lands in your opening hand", _odds(size, lands, 7, 2)],
+                ["3 lands by your third turn", _odds(size, lands, 10, 3)],
+                ["A ramp card by your third turn", _odds(size, counts["ramp"], 10, 1)]]
+    if not cmdr["parts"]:
+        notes.insert(0, "No commander yet: choose one so I can check colors and synergy.")
+        problems = [p for p in problems if "color identity" not in p]
+    return {"odds": odds, "total": total, "counts": counts, "curve": curve, "sources": sources, "pips": pips, "problems": problems,
             "notes": notes, "combos": combos[:5], "cards": sorted(rows, key=lambda r: (r["cmc"], r["name"]))}
 
 

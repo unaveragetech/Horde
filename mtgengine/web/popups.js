@@ -17,6 +17,7 @@ const POPUPS = [
   { id: 'offer', box: ':scope > div', close: press('#oskip') },
   { id: 'build', box: '.win', close: press('#bclose') },
   { id: 'decks', box: '.win', close: press('#dclose') },
+  { id: 'story', box: '.win', close: press('#stclose') },
   { id: 'learn', box: '.win', close: press('#lclose') },
   { id: 'setup', box: '.win', close: press('#sx') },
   { id: 'zone', box: '#zin', close: () => $('zone').click() },
@@ -27,9 +28,9 @@ const boxOf = p => { const el = $(p.id); return p.box ? el.querySelector(p.box) 
 
 const style = document.createElement('style');
 style.textContent = `#popx{position:fixed;z-index:75;display:none;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #e3b960;background:#171244f2;color:#ffe9ad;font:700 17px/32px system-ui,sans-serif;text-align:center;box-shadow:0 3px 12px #000c;cursor:pointer}
-#lclose,#sx,#dclose,#spclose,#bclose{display:none!important}
-#learn .whead,#setup .whead,#decks .whead,#build .whead,#soundpanel .whead{padding-right:36px}
-@media (pointer:coarse){#insp{pointer-events:auto!important}#insp,#zone,#learn,#setup,#tutov,#lesson,#offer,#decks,#build,#hey,#soundpanel,#updpop,#autopop{touch-action:pan-x pan-y}}`;
+#lclose,#sx,#dclose,#spclose,#bclose,#stclose{display:none!important}
+#learn .whead,#setup .whead,#decks .whead,#build .whead,#soundpanel .whead,#story .whead{padding-right:36px}
+@media (pointer:coarse){#insp{pointer-events:auto!important}#insp,#zone,#learn,#setup,#tutov,#lesson,#offer,#decks,#build,#hey,#soundpanel,#updpop,#autopop,#story{touch-action:pan-x pan-y}}`;
 document.head.append(style);
 
 const x = document.createElement('button');

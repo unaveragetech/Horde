@@ -393,7 +393,7 @@ wrap('endPanel', (r, e) => {
   if (ac) Music.set(won ? 'triumph' : 'study');
 });
 
-const OVERLAYS = ['learn', 'setup', 'decks', 'build', 'lesson', 'zone', 'offer', 'hey'];
+const OVERLAYS = ['story', 'learn', 'setup', 'decks', 'build', 'lesson', 'zone', 'offer', 'hey'];
 const shown = {};
 setInterval(() => {
   OVERLAYS.forEach(id => {

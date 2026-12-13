@@ -86,7 +86,7 @@ function targetRects(s, name) {
   const p = s.players.find(x => x.name === name); if (p) return [headRect(s, p.id)].filter(Boolean);
   return s.battlefield.filter(x => x.name === name).slice(0, 2).map(x => rectOf(x.id)).filter(Boolean);
 }
-const overlayOpen = () => ['build', 'decks', 'lesson', 'hey', 'offer', 'learn', 'setup', 'zone'].some(id => { const e = $(id); return e && getComputedStyle(e).display !== 'none'; });
+const overlayOpen = () => ['story', 'build', 'decks', 'lesson', 'hey', 'offer', 'learn', 'setup', 'zone'].some(id => { const e = $(id); return e && getComputedStyle(e).display !== 'none'; });
 
 /* the stack drawn as an actual pile of cards: newest on top, resolves first */
 function stackPile(s) {

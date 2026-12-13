@@ -101,6 +101,18 @@ def download_image(url: str):
         raise
 
 
+def image_url(name: str, version: str) -> str:
+    """The picture's address on cards.scryfall.io, from the card id in the local database."""
+    try:
+        c = _db()
+        row = (c.execute("select scryfall_id from oracle where name = ? collate nocase", (name,)).fetchone()
+               or c.execute("select scryfall_id from oracle where name like ? collate nocase limit 1", (name + " //%",)).fetchone())
+    except Exception:
+        return ""
+    i = str(row[0] or "") if row else ""
+    return f"https://cards.scryfall.io/{version}/front/{i[0]}/{i[1]}/{i}.jpg" if re.fullmatch(r"[0-9a-f-]{36}", i) else ""
+
+
 def card_image(name: str, version: str):
     """Scryfall image, cached on disk (the polite way: one request per card, <=10/s, identifying UA)."""
     version = version if version in ("normal", "art_crop", "small") else "normal"
@@ -118,7 +130,12 @@ def card_image(name: str, version: str):
             time.sleep(wait)
         url = "https://api.scryfall.com/cards/named?" + urllib.parse.urlencode({"exact": name, "format": "image", "version": version})
         try:
-            data = download_image(url)
+            data = None
+            direct = image_url(name, version)
+            if direct:
+                data = download_image(direct)
+            if data is None:
+                data = download_image(url)
             if data is None:
                 _missing.add((name, version))
                 return None
@@ -194,11 +211,17 @@ def make_handler(holder: dict, token: str = ""):
                 r["gen"] = holder.get("gen", 0)
                 r["tally"] = holder.get("tally", "")
                 self._json(r)
+            elif path == "/story":
+                last = holder.get("last_story")
+                story = last if q.get("which") == "last" and last else holder["b"].story
+                r = story.read(int(q.get("since", 0)))
+                r["hasLast"] = bool(last)
+                self._json(r)
             elif path == "/config":
                 self._json({"decks": deck_list(), "cfg": holder["cfg"], "running": {"human": holder["b"].human_deck, "ai": holder["b"].ai_decks, "skills": holder["b"].skills}})
             elif path == "/rules":
                 self._json({"rules": rules_search(urllib.parse.unquote_plus(q.get("q", "")))})
-            elif path in ("/learn.js", "/coach.js", "/play.js", "/lesson.js", "/decks.js", "/fx.js", "/build.js", "/theme.css", "/mobile.js", "/mobile.css", "/apkship_update.js", "/sound.js", "/popups.js", "/update.js", "/auto.js"):
+            elif path in ("/learn.js", "/coach.js", "/play.js", "/lesson.js", "/decks.js", "/fx.js", "/build.js", "/theme.css", "/mobile.js", "/mobile.css", "/apkship_update.js", "/sound.js", "/popups.js", "/update.js", "/auto.js", "/story.js"):
                 body = (WEB / path[1:]).read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8")
@@ -223,6 +246,11 @@ def make_handler(holder: dict, token: str = ""):
                 self._json(deck_detail(q.get("id", "")))
             elif path == "/search":
                 self._json({"cards": search_cards(urllib.parse.unquote_plus(q.get("q", "")))})
+            elif path == "/build/decks":
+                deckbuild.warm()
+                self._json({"decks": deckbuild.saved_decks()})
+            elif path == "/build/load":
+                self._json(deckbuild.load_deck(q.get("id", "")))
             elif path == "/build/commanders":
                 self._json({"cards": deckbuild.search_commanders(urllib.parse.unquote_plus(q.get("q", "")))})
             elif path == "/build/partners":
@@ -258,14 +286,35 @@ def make_handler(holder: dict, token: str = ""):
             elif self.path == "/restart":
                 if data.get("cfg"):
                     holder["cfg"] = data["cfg"]
+                if bridge.story.turn:
+                    holder["last_story"] = bridge.story
                 bridge.stop()
                 holder["b"] = holder["new"]()
                 holder["gen"] = holder.get("gen", 0) + 1
                 self._json({"ok": True})
             elif self.path == "/build/analyze":
-                self._json(deckbuild.analyze(data["commander"], data.get("cards", {})))
+                self._json(deckbuild.analyze(data.get("commander", ""), data.get("cards", {}), data.get("freq") or [], data.get("n", 0)))
             elif self.path == "/build/suggest":
-                self._json(deckbuild.suggest(data["commander"], data["category"], data.get("cards", {}), data.get("freq"), data.get("n", 0), data.get("q", "")))
+                self._json(deckbuild.suggest(data.get("commander", ""), data.get("category", "all"), data.get("cards", {}), data.get("freq"), data.get("n", 0),
+                                             data.get("q", ""), data.get("kind", ""), data.get("maxcmc"), data.get("sort", "fit"),
+                                             min(200, int(data.get("limit", 36)))))
+            elif self.path == "/build/related":
+                self._json(deckbuild.related(data.get("commander", ""), data["name"], data.get("cards", {}), data.get("freq") or [], data.get("n", 0)))
+            elif self.path == "/build/compare":
+                self._json(deckbuild.compare_cards(data.get("commander", ""), data["names"], data.get("cards", {}), data.get("freq") or [], data.get("n", 0)))
+            elif self.path == "/build/deckcompare":
+                self._json(deckbuild.compare_decks(data.get("commander", ""), data.get("cards", {}), data["deck"]))
+            elif self.path == "/build/complete":
+                self._json(deckbuild.complete(data.get("commander", ""), data.get("cards", {}), data.get("freq") or [], data.get("n", 0)))
+            elif self.path == "/build/next":
+                self._json(deckbuild.next_pick(data.get("commander", ""), data.get("cards", {}), data.get("theme", ""), data.get("skip") or [],
+                                               data.get("freq") or [], data.get("n", 0)))
+            elif self.path == "/build/theme":
+                self._json({"cards": deckbuild.theme_commanders(data.get("theme", ""))})
+            elif self.path == "/build/compare-many":
+                self._json(deckbuild.compare_many(data.get("decks") or []))
+            elif self.path == "/build/import":
+                self._json(deckbuild.import_text(data.get("text", "")))
             elif self.path == "/build/basics":
                 self._json(deckbuild.basics_for(data["commander"], data.get("cards", {})))
             elif self.path == "/build/save":
@@ -304,6 +353,7 @@ def spectate(holder, pause):
         time.sleep(pause)
         if holder["b"] is not b:
             continue
+        holder["last_story"] = b.story
         b.stop()
         holder["b"] = holder["new"]()
         holder["gen"] += 1

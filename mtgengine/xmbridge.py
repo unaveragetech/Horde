@@ -12,6 +12,8 @@ import threading
 import time
 from pathlib import Path
 
+from .chronicle import Chronicle
+
 ROOT = Path(__file__).resolve().parent.parent
 # HORDE_BRIDGE moves decks/database to a writable folder (the Android app does this).
 BRIDGE = Path(os.environ["HORDE_BRIDGE"]) if os.environ.get("HORDE_BRIDGE") else ROOT / "bridge"
@@ -38,6 +40,11 @@ class XMageBridge:
         self.ask: dict | None = None
         self.ended: dict | None = None
         self.stderr_tail: list[str] = []
+        ais = list(ai_decks)
+        seats = {f"AI{i + 1}": d for i, d in enumerate(ais)}
+        if human_deck:
+            seats["You"] = human_deck
+        self.story = Chronicle(seats)
 
     def _deck(self, name: str) -> str:
         p = BRIDGE / "decks" / (name if name.endswith(".txt") else name + ".txt")
@@ -103,6 +110,13 @@ class XMageBridge:
                 elif t == "end":
                     self.ended = ev
                 self.events.append(ev)
+                try:
+                    if t == "state":
+                        self.story.state(ev)
+                    elif t == "end":
+                        self.story.end(str(ev.get("winner") or ""))
+                except Exception as e:      # the story must never stop the game
+                    self.stderr_tail = (self.stderr_tail + [f"story: {e!r}"])[-30:]
                 if len(self.events) > self.keep:
                     drop = len(self.events) - self.keep
                     self.events = self.events[drop:]
@@ -128,7 +142,10 @@ class XMageBridge:
         with self.lock:
             if not self.ask or self.ask.get("id") != ask_id:
                 return False
-            self.ask = None
+            asked, self.ask = self.ask, None
+        if asked.get("kind") != "priority" or any(0 <= c < len(asked.get("options", [])) for c in choice):
+            labels = [o["label"] for o in asked.get("options", [])]
+            self.story.decision(asked.get("prompt", ""), [labels[c] for c in choice if 0 <= c < len(labels)])
         msg = {"t": "answer", "id": ask_id, "choice": choice}
         if auto:
             msg["auto"] = True
