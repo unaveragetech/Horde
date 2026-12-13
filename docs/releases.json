@@ -3,6 +3,19 @@
   "site": "https://unaveragetech.github.io/Horde/",
   "releases": [
     {
+      "version": "0.1.6",
+      "versionCode": 7,
+      "tag": "v0.1.6",
+      "date": "2026-12-13T22:52:05Z",
+      "apk": "Horde-v0.1.6.apk",
+      "size": 156225203,
+      "sha256": "b6d9a5985f50780c5fc2bb1650733a7a55f060219dc79250474efd603562c698",
+      "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.6",
+      "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.6/Horde-v0.1.6.apk",
+      "notes": "## Horde 0.1.6: a better deck builder and the game story\n\n- Deck builder: remove the commander, clear the list, start a new deck, undo, and keep several lists\n- Theme build: name a theme and build the deck card by card, three choices at a time\n- \"Works with\" for any card, card comparison, and up to four decks side by side\n- Price check (Scryfall daily prices) and copy-to-Archidekt\n- Game story: every interaction turn by turn, and where each deck prevailed or failed\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
+      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+    },
+    {
       "version": "0.1.5",
       "versionCode": 6,
       "tag": "v0.1.5",
@@ -12,8 +25,7 @@
       "sha256": "724175b5dd8271abcf46f1966278b12d30dec70ac01966a767c4e53c1d794539",
       "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.5",
       "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.5/Horde-v0.1.5.apk",
-      "notes": "## Horde 0.1.5: you take your own turn\n\n- Draw from your deck yourself: a new pile beside your hand shows how many cards are left\n- Untap your permanents and tap your own lands to pay for things\n- Pass priority yourself, even when there is nothing to play\n- The tutor offers to take a chore over once you have done it a few times; nothing is automated unless you say yes\n- Change your choices any time under ⚙ Automation\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
-      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+      "notes": "## Horde 0.1.5: you take your own turn\n\n- Draw from your deck yourself: a new pile beside your hand shows how many cards are left\n- Untap your permanents and tap your own lands to pay for things\n- Pass priority yourself, even when there is nothing to play\n- The tutor offers to take a chore over once you have done it a few times; nothing is automated unless you say yes\n- Change your choices any time under ⚙ Automation\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n"
     },
     {
       "version": "0.1.4",
