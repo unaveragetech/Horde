@@ -163,9 +163,17 @@ def deck_report(deck: Deck) -> dict:
 
 
 # ------------------------------------------------------------------ online import
+http_get = None     # replaces urllib where its HTTPS does not work (Android): url -> bytes, or None for "not found"
+
+
 def _get_json(url: str, retries: int = 4):
     import time
     import urllib.error
+    if http_get:
+        data = http_get(url)
+        if data is None:
+            raise OSError("not found: " + url)
+        return json.loads(data)
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers=UA)

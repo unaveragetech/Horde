@@ -43,6 +43,7 @@ const css = `
 .meter{height:7px;background:#ffffff14;border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:#7d68e0}.meter i.full{background:#7be0a6}
 .bcurve{display:flex;gap:4px;align-items:flex-end;height:54px;margin:6px 0 2px}.bcurve>div{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%}
 .bcurve i{flex:1;background:#7d68e0;border-radius:3px 3px 0 0;min-height:2px}.bcurve i.b{background:#e3b960}
+.mini{white-space:nowrap}#build .dl [data-cmp]{width:auto}#build .go:disabled{opacity:.45}
 .dl{display:flex;align-items:center;gap:6px;padding:2px 0}.dl .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0}
 .dl button{width:26px;height:24px;padding:0}
 #bdetail{position:absolute;inset:0;z-index:3;background:#0c0a26fa;overflow:auto;padding:14px;display:none;overscroll-behavior:contain}
@@ -339,13 +340,13 @@ async function dungeonView() {
   clearTimeout(dtimer);
   const s = await (await fetch('/dungeon/status')).json();
   if (view !== 'dungeon') return;
-  const m = $('bmain'), cfg = load('horde_dungeon', { rounds: 10, games: 12 });
+  const m = $('bmain'), cfg = load('horde_dungeon', window.HordeNative ? { rounds: 1, games: 4 } : { rounds: 10, games: 12 });
   const pick = (id, list, v) => `<select id="${id}">${list.map(([n, t]) => `<option value="${n}" ${n === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   if (!$('dbox')) {
     m.innerHTML = `<div id="dbox"><h3>Deck Dungeon</h3><div class="bsay">Your deck plays real games against other decks, over and over. Each round a few weak cards are swapped out, and a change is kept only if the new list places better at the same tables, then does so again at new ones. Rivals that beat you come back more often.</div>
       <div class="brow">Rounds of changes ${pick('drounds', [[0, 'none, just test'], [1, 1], [3, 3], [10, 10], [25, 25], [50, 50], [-1, 'until I stop']], cfg.rounds)} Games per list ${pick('dgames', [[4, 4], [8, 8], [12, 12], [24, 24], [40, 40]], cfg.games)}</div>
       <div class="brow"><button class="go" data-do="dstart" id="dgo">⚔ Send this deck in</button><button class="mini" data-do="dstop" id="dhalt">■ Stop</button></div>
-      <p class="bdim">Games are fast simulations: the AI looks less far ahead, and a game ends once you are out. It also reads other decks with your commander. More games give a truer result: twelve per list is a fair start. On a phone this ends the game on your table and is much slower.</p><div id="derr"></div><div id="dlive"></div></div>`;
+      <p class="bdim">Games are fast simulations: the AI looks less far ahead, and a game ends once you are out. It also reads other decks with your commander. More games give a truer result: twelve per list is a fair start. On a phone this ends the game on your table and is much slower: a game can take several minutes, so start with one round of four.</p><div id="derr"></div><div id="dlive"></div></div>`;
   }
   $('dgo').disabled = !!s.running; $('dhalt').style.display = s.running ? '' : 'none';
   if (s.none) return;
@@ -355,6 +356,7 @@ async function dungeonView() {
   const weak = Object.entries(s.cards).filter(([, r]) => r.drawn >= 2 && !r.used).slice(0, 12);
   $('dlive').innerHTML = `<h3>${esc(s.phase)}</h3><div class="meter"><i style="width:${Math.min(100, 100 * s.done / Math.max(1, s.total))}%"></i></div>
     <div class="bdim">${s.done}${s.total ? ` of ${s.total}` : ''} games${s.rate ? ` · about ${s.rate} an hour` : ''}${s.others ? ` · ${s.others} other decks read` : ''} · ${esc(s.commander)}${s.failed ? ` · ${s.failed} game(s) failed: ${esc(s.error)}` : ''}</div>
+    ${s.community_error ? `<div class="bwarn">${esc(s.community_error)} Testing without other players’ decks.</div>` : ''}
     ${s.score === null ? '' : `<div class="bsay">Placing score <b>${pct(s.score)}</b> out of 100 (started at ${pct(s.start_score)}). A win counts 100, falling first counts 0; an average seat is about 40.</div>`}
     ${s.findings.length ? `<h3>What goes wrong</h3>${s.findings.map(f => `<div class="bwarn">${esc(f.text)}</div>`).join('')}` : ''}
     ${s.history.length ? `<h3>Rounds</h3><div style="overflow-x:auto"><table><tr><th>Round</th><th>Wins</th><th>Score</th><th>Changes</th></tr>${s.history.map(h => `<tr><td>${h.round || 'Start'}</td><td>${h.wins}/${h.games}${h.against_wins === null || h.against_wins === undefined ? '' : ` vs ${h.against_wins}/${h.games}`}</td><td>${pct(h.score)}${h.against === null ? '' : ` vs ${pct(h.against)}`}</td>

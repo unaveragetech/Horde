@@ -58,14 +58,21 @@ class EngineProcess:
 
 def _download_image(url):
     from java import jclass
-    data = jclass("io.github.unaveragetech.horde.Net").get(url, "HordeMTGViewer/1.0")
+    data = jclass("io.github.unaveragetech.horde.Net").get(url, "HordeMTGViewer/1.0", "image/*")
+    return None if data is None else bytes(data)
+
+
+def _fetch_json(url):
+    from java import jclass
+    data = jclass("io.github.unaveragetech.horde.Net").get(url, "HordeMTGViewer/1.0", "application/json")
     return None if data is None else bytes(data)
 
 
 def start(bridge_dir: str, token: str, port: int) -> int:
     """Start the web server on a background thread; returns the port it listens on."""
     os.environ["HORDE_BRIDGE"] = bridge_dir
-    from mtgengine import xmbridge, xmweb
+    from mtgengine import decks, xmbridge, xmweb
+    decks.http_get = _fetch_json
     xmbridge.XMageBridge.spawner = EngineProcess
     xmweb.download_image = _download_image
     try:
