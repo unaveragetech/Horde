@@ -220,7 +220,7 @@ class Job:
         self.rng = random.Random()
         self.dir = Path(tempfile.mkdtemp(prefix="horde-dungeon-"))
         self.opponents = {n: {"games": 0, "beat": 0} for n in pool}
-        self.status = {"running": True, "phase": "Entering the dungeon…", "done": 0, "total": games * (1 + 2 * rounds) if rounds >= 0 else 0, "round": 0,
+        self.status = {"running": True, "phase": "Entering the dungeon…", "done": 0, "total": games * (1 + 2 * rounds) if rounds >= 0 else 0, "per": games, "round": 0,
                        "rounds": rounds, "log": [], "history": [], "findings": [], "cards": {}, "best": dict(cards), "original": dict(cards),
                        "commander": commander, "score": None, "start_score": None, "workers": workers(), "failed": 0, "error": ""}
 
@@ -263,6 +263,8 @@ class Job:
                     return
                 with lock:
                     self.status["done"] += 1
+                    if self.status["total"]:        # second looks add games beyond the first estimate
+                        self.status["total"] = max(self.status["total"], self.status["done"])
                     if r.get("failed"):
                         self.status["failed"] += 1
                         self.status["error"] = r["failed"]
@@ -356,7 +358,17 @@ class Job:
                 break
             self.note(old + new)
             kept = avg(new) > avg(old) + 0.05
-            st["history"].append(self.summary(r, new, cuts, adds, kept, avg(old)))
+            if kept:        # one good batch is often luck: it has to win again at fresh tables before it replaces anything
+                st["phase"] = f"Round {r}: making the changes prove it a second time"
+                again = self.tables()
+                old2 = self.series(self.write("champion", champion), again, "Best so far")
+                new2 = self.series(self.write("challenger", challenger), again, "Challenger")
+                if self.stop.is_set() or not old2 or not new2:
+                    break
+                self.note(old2 + new2)
+                old, new = old + old2, new + new2
+                kept = avg(new) > avg(old) + 0.05 and avg(new2) > avg(old2)
+            st["history"].append(self.summary(r, new, cuts, adds, kept, old))
             if kept:
                 champion, record = challenger, new
                 banned.update(cuts)
@@ -370,7 +382,8 @@ class Job:
 
     def summary(self, r, games, cuts, adds, kept, against=None) -> dict:
         return {"round": r, "games": len(games), "wins": sum(g["won"] for g in games), "score": round(sum(g["score"] for g in games) / len(games), 3),
-                "against": None if against is None else round(against, 3), "out": cuts, "in": adds, "kept": kept}
+                "against": None if against is None else round(sum(g["score"] for g in against) / len(against), 3),
+                "against_wins": None if against is None else sum(g["won"] for g in against), "out": cuts, "in": adds, "kept": kept}
 
     def view(self) -> dict:
         hours = max(1e-6, (time.time() - self.began) / 3600)
