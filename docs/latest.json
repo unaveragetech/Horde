@@ -1,12 +1,12 @@
 {
-  "version": "0.1.6",
-  "versionCode": 7,
-  "tag": "v0.1.6",
-  "date": "2026-12-13T22:52:05Z",
-  "apk": "Horde-v0.1.6.apk",
-  "size": 156225203,
-  "sha256": "b6d9a5985f50780c5fc2bb1650733a7a55f060219dc79250474efd603562c698",
-  "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.6",
-  "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.6/Horde-v0.1.6.apk",
+  "version": "0.1.7",
+  "versionCode": 8,
+  "tag": "v0.1.7",
+  "date": "2026-12-14T02:40:30Z",
+  "apk": "Horde-v0.1.7.apk",
+  "size": 156257963,
+  "sha256": "1d3e1a3bf033e3ff414c168ca6a97ff1551780c79161078f46d206c3c554d0e4",
+  "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.7",
+  "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.7/Horde-v0.1.7.apk",
   "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
 }

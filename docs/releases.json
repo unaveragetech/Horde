@@ -3,6 +3,19 @@
   "site": "https://unaveragetech.github.io/Horde/",
   "releases": [
     {
+      "version": "0.1.7",
+      "versionCode": 8,
+      "tag": "v0.1.7",
+      "date": "2026-12-14T02:40:30Z",
+      "apk": "Horde-v0.1.7.apk",
+      "size": 156257963,
+      "sha256": "1d3e1a3bf033e3ff414c168ca6a97ff1551780c79161078f46d206c3c554d0e4",
+      "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.7",
+      "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.7/Horde-v0.1.7.apk",
+      "notes": "## Horde 0.1.7: the Deck Dungeon\n\n- Deck Dungeon: your deck plays many quick games against other decks, shows what goes wrong and tests card swaps\n- It tries cards shared by other decks with your commander; a swap must win twice before it is kept\n- Saving a deck now asks for a name, says why if it cannot save, and the Decks screen updates at once\n- The AI uses its commander's own abilities and attacks with combat-damage commanders\n\nOn a phone the Dungeon runs one game at a time, ends the game on your table and takes a while.\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
+      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+    },
+    {
       "version": "0.1.6",
       "versionCode": 7,
       "tag": "v0.1.6",
@@ -12,8 +25,7 @@
       "sha256": "b6d9a5985f50780c5fc2bb1650733a7a55f060219dc79250474efd603562c698",
       "url": "https://github.com/unaveragetech/Horde/releases/tag/v0.1.6",
       "download": "https://github.com/unaveragetech/Horde/releases/download/v0.1.6/Horde-v0.1.6.apk",
-      "notes": "## Horde 0.1.6: a better deck builder and the game story\n\n- Deck builder: remove the commander, clear the list, start a new deck, undo, and keep several lists\n- Theme build: name a theme and build the deck card by card, three choices at a time\n- \"Works with\" for any card, card comparison, and up to four decks side by side\n- Price check (Scryfall daily prices) and copy-to-Archidekt\n- Game story: every interaction turn by turn, and where each deck prevailed or failed\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n",
-      "mirror": "https://unaveragetech.github.io/Horde/download/Horde.apk"
+      "notes": "## Horde 0.1.6: a better deck builder and the game story\n\n- Deck builder: remove the commander, clear the list, start a new deck, undo, and keep several lists\n- Theme build: name a theme and build the deck card by card, three choices at a time\n- \"Works with\" for any card, card comparison, and up to four decks side by side\n- Price check (Scryfall daily prices) and copy-to-Archidekt\n- Game story: every interaction turn by turn, and where each deck prevailed or failed\n\nHorde is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules engine: XMage (MIT licence). Card images: Scryfall.\n"
     },
     {
       "version": "0.1.5",
