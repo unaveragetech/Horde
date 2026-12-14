@@ -13,6 +13,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import dungeon
 from .xmbridge import BRIDGE, XMageBridge
 from .xmtutor import advise, rulings_for, _db
 from .deckinfo import deck_detail, search_cards
@@ -246,6 +247,8 @@ def make_handler(holder: dict, token: str = ""):
                 self._json(deck_detail(q.get("id", "")))
             elif path == "/search":
                 self._json({"cards": search_cards(urllib.parse.unquote_plus(q.get("q", "")))})
+            elif path == "/dungeon/status":
+                self._json(dungeon.status())
             elif path == "/build/decks":
                 deckbuild.warm()
                 self._json({"decks": deckbuild.saved_decks()})
@@ -283,7 +286,16 @@ def make_handler(holder: dict, token: str = ""):
             bridge = holder["b"]
             if self.path == "/answer":
                 self._json({"ok": bridge.answer(data["id"], data.get("choice", []), bool(data.get("auto")), str(data.get("optin", "")))})
+            elif self.path == "/dungeon/start":
+                r = dungeon.start(data.get("commander", ""), data.get("cards", {}), data.get("rounds", 3), data.get("games", 4))
+                if r.get("ok") and XMageBridge.spawner:     # a phone has room for one game at a time
+                    bridge.stop()
+                self._json(r)
+            elif self.path == "/dungeon/stop":
+                self._json(dungeon.stop())
             elif self.path == "/restart":
+                if XMageBridge.spawner and dungeon.status().get("running"):
+                    dungeon.stop()
                 if data.get("cfg"):
                     holder["cfg"] = data["cfg"]
                 if bridge.story.turn:

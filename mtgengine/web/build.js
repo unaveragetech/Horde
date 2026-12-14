@@ -139,7 +139,7 @@ function deckHtml() {
 }
 
 // ---- tabs --------------------------------------------------------------------------------
-const TABS = [['cmd', '👑 Commander'], ['theme', '🎯 Theme build'], ['add', '➕ Add cards'], ['deck', '🃏 My deck'], ['stats', '📊 Analysis'], ['compare', '⇄ Compare'], ['ideas', '💡 Community']];
+const TABS = [['cmd', '👑 Commander'], ['theme', '🎯 Theme build'], ['add', '➕ Add cards'], ['deck', '🃏 My deck'], ['stats', '📊 Analysis'], ['compare', '⇄ Compare'], ['dungeon', '⚔ Dungeon'], ['ideas', '💡 Community']];
 function draw() {
   $('btabs').innerHTML = TABS.map(([k, t]) => `<button class="${view === k ? 'on' : ''} ${k === 'deck' ? 'only-small' : ''}" data-tab="${k}">${t}${k === 'deck' && A ? ` (${A.total})` : ''}</button>`).join('');
   $('bside').innerHTML = deckHtml();
@@ -153,6 +153,7 @@ function draw() {
   else if (view === 'compare') compare();
   else if (view === 'ideas') ideas();
   else if (view === 'theme') themeView();
+  else if (view === 'dungeon') dungeonView();
 }
 // after an edit, only the buttons on the cards change: the list stays where the player left it
 function marks() {
@@ -332,6 +333,39 @@ async function themeView() {
     <div class="brow"><button class="mini" data-do="others">↻ Show me three others</button></div>`;
 }
 
+// ---- the dungeon: the deck fights, and changes, until it stops improving -------------------
+let dlast = null, dtimer = 0;
+async function dungeonView() {
+  clearTimeout(dtimer);
+  const s = await (await fetch('/dungeon/status')).json();
+  if (view !== 'dungeon') return;
+  const m = $('bmain'), cfg = load('horde_dungeon', { rounds: 3, games: 4 });
+  const pick = (id, list, v) => `<select id="${id}">${list.map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  if (!$('dbox')) {
+    m.innerHTML = `<div id="dbox"><h3>Deck Dungeon</h3><div class="bsay">Your deck plays real games against other decks, over and over. Each round a few weak cards are swapped out, and the change is kept only if the new list places better at the same tables. Rivals that beat you come back more often.</div>
+      <div class="brow">Rounds of changes ${pick('drounds', [0, 1, 2, 3, 5, 8, 10], cfg.rounds)} Games per list ${pick('dgames', [2, 4, 6, 8, 12, 16], cfg.games)}</div>
+      <div class="brow"><button class="go" data-do="dstart" id="dgo">⚔ Send this deck in</button><button class="mini" data-do="dstop" id="dhalt">■ Stop</button></div>
+      <p class="bdim">A game takes a few minutes. More games give a truer result: four is a quick look, not proof. On a phone this also ends the game on your table, and is slow.</p><div id="derr"></div><div id="dlive"></div></div>`;
+  }
+  $('dgo').disabled = !!s.running; $('dhalt').style.display = s.running ? '' : 'none';
+  if (s.none) return;
+  dlast = s;
+  const pct = v => v === null ? '—' : Math.round(v * 100);
+  const changed = JSON.stringify(s.best) !== JSON.stringify(s.original);
+  const weak = Object.entries(s.cards).filter(([, r]) => r.drawn >= 2 && !r.used).slice(0, 12);
+  $('dlive').innerHTML = `<h3>${esc(s.phase)}</h3><div class="meter"><i style="width:${Math.min(100, 100 * s.done / Math.max(1, s.total))}%"></i></div>
+    <div class="bdim">${s.done} of ${s.total} games · ${esc(s.commander)}${s.failed ? ` · ${s.failed} game(s) failed: ${esc(s.error)}` : ''}</div>
+    ${s.score === null ? '' : `<div class="bsay">Placing score <b>${pct(s.score)}</b> out of 100 (started at ${pct(s.start_score)}). A win counts 100, falling first counts 0; an average seat is about 40.</div>`}
+    ${s.findings.length ? `<h3>What goes wrong</h3>${s.findings.map(f => `<div class="bwarn">${esc(f.text)}</div>`).join('')}` : ''}
+    ${s.history.length ? `<h3>Rounds</h3><div style="overflow-x:auto"><table><tr><th>Round</th><th>Wins</th><th>Score</th><th>Changes</th></tr>${s.history.map(h => `<tr><td>${h.round || 'Start'}</td><td>${h.wins}/${h.games}</td><td>${pct(h.score)}${h.against === null ? '' : ` vs ${pct(h.against)}`}</td>
+      <td>${h.round ? `${h.kept ? '<b class="bok">Kept</b>' : 'Rejected'}: out ${h.out.map(chip).join(', ')} · in ${h.in.map(chip).join(', ')}` : 'your list'}</td></tr>`).join('')}</table></div>` : ''}
+    ${weak.length ? `<h3>Drawn but never used</h3><div>${weak.map(([n, r]) => `${chip(n)} <small class="bdim">(${r.drawn} games)</small>`).join(', ')}</div>` : ''}
+    ${s.rivals.length ? `<h3>Rivals</h3>${s.rivals.slice(0, 6).map(r => `<div class="dl"><span>${esc(r.name)}</span><span>won ${r.beat} of ${r.games}</span></div>`).join('')}` : ''}
+    ${changed ? '<div class="brow"><button class="go" data-do="dadopt">✨ Load the evolved deck</button></div><p class="bdim">Your saved decks are not changed; Undo brings your list back.</p>' : ''}
+    ${s.log.length ? `<details><summary>Game log</summary>${s.log.slice().reverse().map(l => `<div class="bdim">${esc(l)}</div>`).join('')}</details>` : ''}`;
+  if (s.running) dtimer = setTimeout(dungeonView, 4000);
+}
+
 // ---- one card: what it does here, and what works with it ----------------------------------
 async function see(name, back) {
   if (!back && trail[trail.length - 1] !== name) trail.push(name);
@@ -372,10 +406,32 @@ const actions = {
     await change(() => added.forEach(n => { D.cards[n] = (D.cards[n] || 0) + r.add[n]; }));
     say(`<div class="bsay">I added ${Object.values(r.add).reduce((a, b) => a + b, 0)} cards. You learn more by choosing them yourself: tap any to see why it is there, or press <b>Undo</b>.</div>`);
   },
+  // saving asks for the name first, and answers where it can be seen
   async save() {
-    const r = await post('/build/save', { title: D.title, commander: D.commander, cards: D.cards });
-    say(r.ok ? `<div class="bsay">Saved as <b>${esc(r.id)}</b>. Pick it for your seat under <b>Opponents / New game</b>.</div>` : r.errors.map(e => `<div class="bwarn">✘ ${esc(e)}</div>`).join(''));
+    closeDetail(); const el = $('bdetail'); el.style.display = 'block'; el.scrollTop = 0; trail = ['save'];
+    el.innerHTML = `<div class="brow"><button class="mini" data-do="back">← Back</button></div><h3>Save to your deck list</h3>
+      <p class="bdim">Give it a name. It appears under <b>🃏 Decks</b> and can be picked for any seat.</p>
+      <input class="bwide" id="bsavename" data-title maxlength="60" placeholder="Deck name" value="${esc(D.title || parts(D.commander)[0] || '')}">
+      <div id="bsavenote" class="bdim"></div><div class="brow"><button class="go" data-do="dosave">💾 Save deck</button></div><div id="bsaved"></div>`;
+    const input = $('bsavename'), slug = t => 'my_' + t.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+    const mine = ((await get('/build/decks')).decks || []).map(d => d.id);
+    const note = () => { if ($('bsavenote')) $('bsavenote').textContent = mine.includes(slug(input.value)) ? 'You already have a deck with this name: saving replaces it.' : ''; };
+    input.addEventListener('input', note); note();
+    input.onkeydown = ev => { if (ev.key === 'Enter') actions.dosave(); };
   },
+  async dosave() {
+    D.title = $('bsavename').value.trim(); save(KEY, D);
+    if (!D.title) return void ($('bsaved').innerHTML = '<div class="bwarn">Type a name first.</div>');
+    if (!D.commander) return void ($('bsaved').innerHTML = '<div class="bwarn">✘ Choose a commander before saving.</div>');
+    $('bsaved').textContent = 'Saving…';
+    let r; try { r = await post('/build/save', { title: D.title, commander: D.commander, cards: D.cards }); } catch (e) { r = { ok: false, errors: ['Saving failed: ' + e.message] }; }
+    if (!$('bsaved')) return;
+    $('bsaved').innerHTML = r.ok ? `<div class="bsay"><b>✔ Saved “${esc(D.title)}”.</b> It is in your deck list as <b>${esc(r.id.replace(/_/g, ' '))}</b>.<div class="brow"><button class="go sm" data-do="seedeck" data-id="${esc(r.id)}">🃏 See it in Decks</button></div></div>`
+      : `<div class="bwarn"><b>Not saved yet:</b></div>${r.errors.map(x => `<div class="bwarn">✘ ${esc(x)}</div>`).join('')}<div class="brow"><button class="mini" data-do="finishsave">✨ Finish it for me</button></div>`;
+    $('bsaved').scrollIntoView({ block: 'nearest' });
+  },
+  async finishsave() { closeDetail(); await actions.finish(); actions.save(); },
+  seedeck() { const id = document.querySelector('[data-do=seedeck]').dataset.id; closeDetail(); $('build').style.display = 'none'; Decks.open(id); },
   hand() {
     const pool = []; Object.entries(D.cards).forEach(([n, q]) => { for (let i = 0; i < q; i++) pool.push(n); });
     if (pool.length < 7) return say('<div class="bwarn">Add at least seven cards first.</div>');
@@ -395,6 +451,16 @@ const actions = {
     await change(() => { D = { commander: r.commander, cards: r.cards, title: '' }; });
     if (r.unknown.length) say(`<div class="bwarn">I did not recognise: ${r.unknown.map(esc).join(', ')}</div>`);
   },
+  async dstart() {
+    const rounds = +$('drounds').value, games = +$('dgames').value;
+    save('horde_dungeon', { rounds, games }); $('derr').textContent = 'Checking the deck…';
+    const r = await post('/dungeon/start', ask({ rounds, games }));
+    if (r.error) return void ($('derr').innerHTML = `<div class="bwarn">${esc(r.error)}</div>`);
+    $('derr').textContent = '';
+    dungeonView();
+  },
+  async dstop() { await post('/dungeon/stop', {}); setTimeout(dungeonView, 500); },
+  dadopt() { if (dlast) swap({ ...D, commander: dlast.commander, cards: { ...dlast.best }, title: (D.title || 'deck') + ' (dungeon)' }); },
   async price() {
     const all = [...parts(D.commander), ...names(D.cards)];
     if (!all.length) return say('<div class="bwarn">Add some cards first.</div>');

@@ -892,6 +892,13 @@ def basics_for(commander: str, cards: dict, lands_target: int = 37) -> dict:
     return {"add": {BASICS[k]: v for k, v in add.items() if v}}
 
 
+def deck_text(commander: str, cards: dict) -> str:
+    """The list as the engine reads it."""
+    full = {r[0]: r[1] for r in _db().execute("select name, layout from oracle where name like '% // %'")}
+    line = lambda n: n.split(" // ")[0] if full.get(n) not in (None, "split") else n
+    return "".join(f"{int(q)} {line(card(n)['name'])}\n" for n, q in cards.items()) + "".join(f"SB: 1 {line(card(n)['name'])}\n" for n in parts(commander))
+
+
 def save(title: str, commander: str, cards: dict) -> dict:
     a = analyze(commander, cards)
     if a.get("error"):
@@ -903,8 +910,5 @@ def save(title: str, commander: str, cards: dict) -> dict:
     if errors:
         return {"ok": False, "errors": errors[:15]}
     deck_id = "my_" + (_slug(title) or _slug(commander.replace(" + ", " ")))  # my_ prefix: never overwrites a bundled deck
-    full = {r[0]: r[1] for r in _db().execute("select name, layout from oracle where name like '% // %'")}
-    line = lambda n: n.split(" // ")[0] if full.get(n) not in (None, "split") else n
-    text = "".join(f"{int(q)} {line(card(n)['name'])}\n" for n, q in cards.items()) + "".join(f"SB: 1 {line(card(n)['name'])}\n" for n in parts(commander))
-    (BRIDGE / "decks" / f"{deck_id}.txt").write_text(text, encoding="utf-8")
+    (BRIDGE / "decks" / f"{deck_id}.txt").write_text(deck_text(commander, cards), encoding="utf-8")
     return {"ok": True, "id": deck_id}

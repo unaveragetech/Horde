@@ -23,6 +23,8 @@ class XMageBridge:
     run_dir = None      # working folder (card database); games started side by side each need their own
     heap = "3g"
     noise: list | None = None   # set to a list to keep engine error lines
+    first = 0           # which seat takes the first turn
+    watch = None        # sees every event (the Deck Dungeon reads hands with it)
     spawner = None      # replaces the `java` subprocess where there is none (Android): spawner(args) -> Popen-like
 
     def __init__(self, human_deck: str | None, ai_decks: list[str], java: str = "java", keep: int = 600,
@@ -54,6 +56,8 @@ class XMageBridge:
 
     def _args(self) -> list[str]:
         args = ["--life", str(self.life)]
+        if self.first:
+            args += ["--first", str(self.first)]
         if self.skills:
             args += ["--skills", ",".join(str(x) for x in self.skills)]
         if self.human_deck:
@@ -111,6 +115,8 @@ class XMageBridge:
                     self.ended = ev
                 self.events.append(ev)
                 try:
+                    if self.watch:
+                        self.watch(ev)
                     if t == "state":
                         self.story.state(ev)
                     elif t == "end":

@@ -32,11 +32,12 @@ public class HordeBridge {
 
     public static void main(String[] a) throws Exception {
         String human = null;
-        int life = 40;
+        int life = 40, first = 0;
         int[] skills = new int[0];
         List<String> decks = new ArrayList<>();
         for (int i = 0; i < a.length; i++) {
             if (a[i].equals("--human")) human = a[++i];
+            else if (a[i].equals("--first")) first = Integer.parseInt(a[++i]);
             else if (a[i].equals("--life")) life = Integer.parseInt(a[++i]);
             else if (a[i].equals("--skills")) { String[] sp = a[++i].split(","); skills = new int[sp.length]; for (int k = 0; k < sp.length; k++) skills[k] = Integer.parseInt(sp[k].trim()); }
             else decks.add(a[i]);
@@ -72,7 +73,7 @@ public class HordeBridge {
             }
         });
         game.setGameOptions(new mage.game.GameOptions());
-        game.start(ps.get(0).getId());
+        game.start(ps.get(Math.floorMod(first, ps.size())).getId());
         StringBuilder end = new StringBuilder("{\"t\":\"end\",\"turn\":" + game.getTurnNum() + ",\"winner\":" + J.q(String.valueOf(game.getWinner())) + "}");
         Io.send(stateLine(game, viewer));
         Io.send(end.toString());

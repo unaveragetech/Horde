@@ -106,7 +106,9 @@ function drawTracker(s) {
 
 window.Decks = {
   async open(id) {
-    if (!decks.length) decks = (await (await fetch('/config')).json()).decks;
+    // read again every time: decks can be saved or changed while the app is open
+    decks = (await (await fetch('/config')).json()).decks;
+    Object.keys(cache).forEach(k => delete cache[k]);
     $('decks').style.display = 'flex';
     const mine = seats()[0];
     show(id || current || (mine ? mine.deck.id : decks[0].id));
