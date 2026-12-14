@@ -30,6 +30,13 @@ public class HordeAi extends ComputerPlayer7 {
         super(player);
     }
 
+    /** Much less look-ahead, for playing many games: weaker moves, but the same for every list compared. */
+    void quick() {
+        maxThinkTimeSecs = 1;
+        maxNodes = 250;
+        maxDepth = 3;
+    }
+
     @Override
     public HordeAi copy() {
         return new HordeAi(this);

@@ -7,6 +7,8 @@ AI's hands; a few games are a small sample and the screen says so.
 """
 from __future__ import annotations
 
+import json
+import os
 import random
 import re
 import shutil
@@ -19,22 +21,21 @@ from . import deckbuild
 from .xmbridge import BRIDGE, XMageBridge
 
 US = "AI1"
-GAME_LIMIT = 8 * 60      # seconds before a stuck or endless game is called on life totals
+GAME_LIMIT = 6 * 60      # seconds before a stuck or endless game is called on life totals
 _job = None
 _lock = threading.Lock()
 
 
 def workers() -> int:
-    import os
     if XMageBridge.spawner:      # Android: one engine besides the table's
         return 1
-    return max(1, min(3, (os.cpu_count() or 4) // 4))
+    return max(1, min(6, (os.cpu_count() or 4) // 2))
 
 
 def play(paths: list[str], first: int, slot: int, stop: threading.Event) -> dict | None:
     """One four-AI game with our deck in the first seat."""
     b = XMageBridge(None, paths, skills=[2, 2, 2, 2])
-    b.heap, b.first = "1536m", first
+    b.heap, b.first, b.quick = "1536m", first, True
     seen, hand = set(), []
 
     def watch(ev):
@@ -71,7 +72,7 @@ def play(paths: list[str], first: int, slot: int, stop: threading.Event) -> dict
         story.end(winner)
     stats = story.stats
     me = stats.get(US)
-    if not me or story.turn < 4:
+    if not me or (story.turn < 4 and me["out"] is None):
         return {"failed": " ".join((ended.get("stderr") or b.stderr_tail)[-3:])[:300] or "the game did not start"}
     names = [f"AI{i + 1}" for i in range(len(paths))]
     life = {p["name"]: p.get("life", 0) for p in (b.state or {}).get("players", [])}
@@ -83,7 +84,8 @@ def play(paths: list[str], first: int, slot: int, stop: threading.Event) -> dict
     else:                               # unfinished: by life among those still standing
         alive = [n for n in names if stats.get(n, {}).get("out") is None]
         score = 0.6 * sum(1 for n in names[1:] if life.get(n, 0) < life.get(US, 0)) / 3 if alive else 0.0
-    victor = next((n for n in names[1:] if re.search(rf"\b{n}\b", winner)), None)
+    killer = me["killedBy"].split("'")[0]
+    victor = next((n for n in names[1:] if re.search(rf"\b{n}\b", winner)), killer if killer in names[1:] else None)
     if not victor and not won:
         victor = max(names[1:], key=lambda n: (stats.get(n, {}).get("out") is None, life.get(n, 0)))
     abilities = sum(1 for e in story.entries if e["kind"] == "ability" and e["who"] == US and e.get("card") in me["commander"])
@@ -141,7 +143,14 @@ def _is_land(name: str) -> bool:
     return bool(c) and "Land" in c["type"].split("//")[0]
 
 
-def mutate(commander: str, deck: dict, games: list[dict], findings: list[dict], banned: set, rng: random.Random, size: int = 4):
+def missing_shared(deck: dict, shared: dict) -> list[str]:
+    """Cards that other decks with this commander agree on and this list lacks, most agreed first."""
+    have = {n.split(" // ")[0] for n in deck}
+    return sorted((n for n in shared if n.split(" // ")[0] not in have), key=lambda n: (-shared[n], n))
+
+
+def mutate(commander: str, deck: dict, games: list[dict], findings: list[dict], banned: set, rng: random.Random, size: int = 4,
+           shared: dict | None = None, others: int = 0, ledger: dict | None = None):
     """Swap the cards that did least for ones that answer the diagnosis."""
     ctx = deckbuild.Context(commander, deck)
     report = card_report(deck, games)
@@ -152,6 +161,11 @@ def mutate(commander: str, deck: dict, games: list[dict], findings: list[dict], 
         r = report.get(name)
         if r:
             v += 6 * r["used"] / r["drawn"] - 5 * r["stuck"] / r["drawn"] - 3
+        if others >= 3:                 # what other players of this commander keep, we are slow to cut
+            v += 9 * (shared or {}).get(name, 0) / others - (1.5 if name not in (shared or {}) else 0)
+        e = (ledger or {}).get(name)
+        if e and e["drawn"] >= 8:       # over many games: do we place better when we draw it?
+            v += 12 * (e["score"] / e["drawn"] - ledger[""]["score"] / ledger[""]["drawn"])
         return v + rng.random() * 3
 
     spells = [n for n in deck if not _is_land(n) and n not in banned]
@@ -164,6 +178,17 @@ def mutate(commander: str, deck: dict, games: list[dict], findings: list[dict], 
             basics = [n for n in ("Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes") if n in deck]
             if basics:
                 adds += [max(basics, key=lambda n: deck[n])] * min(2, len(cuts))
+    proven = [n for n in missing_shared(deck, shared or {}) if n not in banned and n not in adds and deckbuild.playable(n)
+              and not _is_land(n)]
+    if proven and len(adds) < len(cuts):       # about half the changes come from other people's decks
+        pool = proven[:14]
+        weights = [shared[n] for n in pool]
+        for _ in range(max(1, (len(cuts) - len(adds) + 1) // 2)):
+            if not pool:
+                break
+            k = rng.choices(range(len(pool)), weights)[0]
+            adds.append(pool.pop(k))
+            weights.pop(k)
     for category in [x for x in needs if x != "lands"] + ["synergy", "all"]:
         if len(adds) >= len(cuts):
             break
@@ -188,11 +213,14 @@ class Job:
     def __init__(self, commander: str, cards: dict, rounds: int, games: int, pool: dict):
         self.commander, self.cards, self.rounds, self.games = commander, dict(cards), rounds, games
         self.pool = pool                      # opponent name -> deck file
+        self.shared, self.others = {}, 0
+        self.ledger = {"": {"drawn": 0, "score": 0.0}}
+        self.began = time.time()
         self.stop = threading.Event()
         self.rng = random.Random()
         self.dir = Path(tempfile.mkdtemp(prefix="horde-dungeon-"))
         self.opponents = {n: {"games": 0, "beat": 0} for n in pool}
-        self.status = {"running": True, "phase": "Entering the dungeon…", "done": 0, "total": games * (1 + 2 * rounds), "round": 0,
+        self.status = {"running": True, "phase": "Entering the dungeon…", "done": 0, "total": games * (1 + 2 * rounds) if rounds >= 0 else 0, "round": 0,
                        "rounds": rounds, "log": [], "history": [], "findings": [], "cards": {}, "best": dict(cards), "original": dict(cards),
                        "commander": commander, "score": None, "start_score": None, "workers": workers(), "failed": 0, "error": ""}
 
@@ -261,27 +289,64 @@ class Job:
             self.status["phase"] = "The dungeon collapsed: " + repr(e)
         finally:
             self.status["running"] = False
+            if self.status["done"]:
+                self.save_report()
             shutil.rmtree(self.dir, ignore_errors=True)
+
+    def note(self, games: list[dict]):
+        """Keep count, over every list tried, of how we placed in the games where each card turned up."""
+        for g in games:
+            self.ledger[""]["drawn"] += 1
+            self.ledger[""]["score"] += g["score"]
+            for name in g["seen"]:
+                e = self.ledger.setdefault(name, {"drawn": 0, "score": 0.0})
+                e["drawn"] += 1
+                e["score"] += g["score"]
+
+    def community(self):
+        self.status["phase"] = "Reading other decks with this commander"
+        try:
+            r = deckbuild.references(self.commander, deep=True)
+        except Exception as e:
+            self.status["community_error"] = repr(e)
+            return
+        self.others = r.get("n", 0)
+        self.shared = {n: k for n, k in r.get("freq", []) if k >= 2 and deckbuild.playable(n)}
+        self.status.update(others=self.others, community_error=r.get("error", ""))
+
+    def save_report(self):
+        try:
+            report().parent.mkdir(parents=True, exist_ok=True)
+            report().write_text(json.dumps({**self.view(), "running": False}), encoding="utf-8")
+        except OSError:
+            pass
 
     def _run(self):
         st = self.status
+        self.community()
         avg = lambda g: sum(x["score"] for x in g) / len(g)
         champion, banned, record = self.cards, set(), []
         st["phase"] = "Measuring your deck as it is"
         record = self.series(self.write("champion", champion), self.tables(), "Your deck")
+        self.note(record)
         if not record:
             st["phase"] = "No game could be played." if not self.stop.is_set() else "Stopped."
             return
         st.update(score=round(avg(record), 3), start_score=round(avg(record), 3), findings=diagnose(self.commander, champion, record),
                   cards=card_report(champion, record))
         st["history"].append(self.summary(0, record, [], [], True))
-        for r in range(1, self.rounds + 1):
-            if self.stop.is_set():
-                break
+        r = 0
+        while not self.stop.is_set() and (self.rounds < 0 or r < self.rounds):
+            r += 1
             st["round"] = r
-            challenger, cuts, adds = mutate(self.commander, champion, record, st["findings"], banned, self.rng)
-            if not adds:
-                break
+            st["missing"] = [(n, self.shared[n]) for n in missing_shared(champion, self.shared)[:14]]
+            challenger, cuts, adds = mutate(self.commander, champion, record, st["findings"], banned, self.rng,
+                                            self.rng.choice((2, 3, 4, 5)), self.shared, self.others, self.ledger)
+            if not adds:                # everything tried once: allow second chances
+                if not banned:
+                    break
+                banned.clear()
+                continue
             tables = self.tables()
             st["phase"] = f"Round {r}: your best list faces its rivals"
             old = self.series(self.write("champion", champion), tables, "Best so far")
@@ -289,16 +354,18 @@ class Job:
             new = self.series(self.write("challenger", challenger), tables, "Challenger")
             if self.stop.is_set() or not old or not new:
                 break
+            self.note(old + new)
             kept = avg(new) > avg(old) + 0.05
             st["history"].append(self.summary(r, new, cuts, adds, kept, avg(old)))
             if kept:
                 champion, record = challenger, new
                 banned.update(cuts)
             else:
-                record = (record + old)[-3 * self.games:]
+                record = (record + old)[-4 * self.games:]
                 banned.update(n for n in adds if not _is_land(n))
             st.update(best=champion, score=round(avg(record), 3), findings=diagnose(self.commander, champion, record),
-                      cards=card_report(champion, record))
+                      cards=card_report(champion, record), missing=[(n, self.shared[n]) for n in missing_shared(champion, self.shared)[:14]])
+            self.save_report()
         st["phase"] = "Stopped." if self.stop.is_set() else "Done."
 
     def summary(self, r, games, cuts, adds, kept, against=None) -> dict:
@@ -306,8 +373,9 @@ class Job:
                 "against": None if against is None else round(against, 3), "out": cuts, "in": adds, "kept": kept}
 
     def view(self) -> dict:
+        hours = max(1e-6, (time.time() - self.began) / 3600)
         rivals = sorted(({"name": n, **v} for n, v in self.opponents.items() if v["games"]), key=lambda x: -x["beat"] / x["games"])
-        return {**self.status, "rivals": rivals}
+        return {**self.status, "rivals": rivals, "rate": round(self.status["done"] / hours), "history": self.status["history"][-30:]}
 
 
 def start(commander: str, cards: dict, rounds: int = 3, games: int = 4) -> dict:
@@ -328,13 +396,22 @@ def start(commander: str, cards: dict, rounds: int = 3, games: int = 4) -> dict:
                 if not (d["mine"] and d["commander"] == mine)}
         if not pool:
             return {"error": "There are no other decks to fight."}
-        _job = Job(commander, cards, max(0, min(int(rounds), 10)), max(2, min(int(games), 16)), pool)
+        _job = Job(commander, cards, max(-1, min(int(rounds), 100)), max(2, min(int(games), 60)), pool)
         threading.Thread(target=_job.run, daemon=True).start()
         return {"ok": True}
 
 
+def report() -> Path:
+    return BRIDGE / "dungeon" / "last_report.json"
+
+
 def status() -> dict:
-    return _job.view() if _job else {"running": False, "none": True}
+    if _job:
+        return _job.view()
+    try:                        # the last run's findings outlive a restart
+        return json.loads(report().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"running": False, "none": True}
 
 
 def stop() -> dict:

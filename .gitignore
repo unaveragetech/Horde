@@ -9,6 +9,7 @@ __pycache__/
 mtgengine/data/
 
 bridge/run/
+bridge/dungeon/
 bridge/target/
 mtgengine/data/imgcache/
 

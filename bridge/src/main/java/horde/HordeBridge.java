@@ -32,11 +32,14 @@ public class HordeBridge {
 
     public static void main(String[] a) throws Exception {
         String human = null;
-        int life = 40, first = 0;
+        int life = 40, first = 0, turnCap = 0;
+        boolean quick = false;
         int[] skills = new int[0];
         List<String> decks = new ArrayList<>();
         for (int i = 0; i < a.length; i++) {
             if (a[i].equals("--human")) human = a[++i];
+            else if (a[i].equals("--quick")) quick = true;          // simulation: shallow AI, stops once seat 0 is out
+            else if (a[i].equals("--turns")) turnCap = Integer.parseInt(a[++i]);
             else if (a[i].equals("--first")) first = Integer.parseInt(a[++i]);
             else if (a[i].equals("--life")) life = Integer.parseInt(a[++i]);
             else if (a[i].equals("--skills")) { String[] sp = a[++i].split(","); skills = new int[sp.length]; for (int k = 0; k < sp.length; k++) skills[k] = Integer.parseInt(sp[k].trim()); }
@@ -53,6 +56,7 @@ public class HordeBridge {
             int sk = i < skills.length ? Math.max(1, Math.min(10, skills[i])) : 3;
             if (i == 0 && human != null) p = new BridgePlayer(human, RangeOfInfluence.ALL, 3);
             else p = new HordeAi("AI" + (i + (human == null ? 1 : 0)), RangeOfInfluence.ALL, sk);
+            if (quick && p instanceof HordeAi) ((HordeAi) p).quick();
             DeckCardLists l = DeckImporter.importDeckFromFile(decks.get(i), true);
             Deck d = Deck.load(l, false, false, cache);
             game.loadCards(d.getCards(), p.getId());
@@ -62,6 +66,8 @@ public class HordeBridge {
             ps.add(p);
         }
         viewer = ps.get(0).getId();
+        final boolean fast = quick;
+        final int cap = turnCap;
         game.addTableEventListener(ev -> {
             String m = J.strip(String.valueOf(ev.getMessage()));
             String t = String.valueOf(ev.getEventType());
@@ -70,6 +76,11 @@ public class HordeBridge {
                 String s = stateLine(game, viewer);
                 String key = s.replaceAll("\"log\":.*", "");
                 if (!key.equals(lastState) || !s.endsWith("\"log\":[]}")) { lastState = key; Io.send(s); }
+                // a simulation only asks how seat 0 did: once that is settled, the rest is wasted time
+                if (fast && (ps.get(0).hasLost() || (cap > 0 && game.getTurnNum() > cap))) {
+                    Io.send("{\"t\":\"end\",\"turn\":" + game.getTurnNum() + ",\"winner\":\"\",\"cut\":true}");
+                    System.exit(0);
+                }
             }
         });
         game.setGameOptions(new mage.game.GameOptions());

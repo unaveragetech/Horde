@@ -226,7 +226,7 @@ def _archidekt(commander: str, want: int = 6) -> list[dict]:
     out = []
     mine = {_front(n) for n in parts(commander)}
     short = parts(commander)[0].split(" // ")[0]
-    for did, name, views, _size in search_archidekt(short, 14):
+    for did, name, views, _size in search_archidekt(short, max(14, want * 3)):
         if len(out) >= want:
             break
         time.sleep(0.7)  # be polite to the site
@@ -249,18 +249,18 @@ def _archidekt(commander: str, want: int = 6) -> list[dict]:
     return out
 
 
-def references(commander: str) -> dict:
+def references(commander: str, deep: bool = False) -> dict:
     c = leader(commander)
     if not c:
         return {"error": "unknown commander", "decks": []}
-    f = CACHE / f"{_slug(c['name'])}.json"
+    f = CACHE / f"{_slug(c['name'])}{'_deep' if deep else ''}.json"
     error = ""
     with _fetch_lock:
         if f.exists():
             found = json.loads(f.read_text(encoding="utf-8"))
         else:
             try:
-                found = _archidekt(c["name"])
+                found = _archidekt(c["name"], 20 if deep else 6)
                 if found:
                     CACHE.mkdir(parents=True, exist_ok=True)
                     f.write_text(json.dumps(found), encoding="utf-8")

@@ -24,6 +24,7 @@ class XMageBridge:
     heap = "3g"
     noise: list | None = None   # set to a list to keep engine error lines
     first = 0           # which seat takes the first turn
+    quick = False       # simulation: shallow AI, the game ends when the first seat is out
     watch = None        # sees every event (the Deck Dungeon reads hands with it)
     spawner = None      # replaces the `java` subprocess where there is none (Android): spawner(args) -> Popen-like
 
@@ -56,6 +57,8 @@ class XMageBridge:
 
     def _args(self) -> list[str]:
         args = ["--life", str(self.life)]
+        if self.quick:
+            args += ["--quick", "--turns", "80"]
         if self.first:
             args += ["--first", str(self.first)]
         if self.skills:
