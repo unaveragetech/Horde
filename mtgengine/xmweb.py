@@ -222,7 +222,7 @@ def make_handler(holder: dict, token: str = ""):
                 self._json({"decks": deck_list(), "cfg": holder["cfg"], "running": {"human": holder["b"].human_deck, "ai": holder["b"].ai_decks, "skills": holder["b"].skills}})
             elif path == "/rules":
                 self._json({"rules": rules_search(urllib.parse.unquote_plus(q.get("q", "")))})
-            elif path in ("/learn.js", "/coach.js", "/play.js", "/lesson.js", "/decks.js", "/fx.js", "/build.js", "/theme.css", "/mobile.js", "/mobile.css", "/apkship_update.js", "/sound.js", "/popups.js", "/update.js", "/auto.js", "/story.js"):
+            elif path in ("/learn.js", "/coach.js", "/play.js", "/lesson.js", "/decks.js", "/fx.js", "/build.js", "/theme.css", "/mobile.js", "/mobile.css", "/apkship_update.js", "/sound.js", "/popups.js", "/update.js", "/boot.js", "/auto.js", "/story.js"):
                 body = (WEB / path[1:]).read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8")
@@ -290,6 +290,7 @@ def make_handler(holder: dict, token: str = ""):
                 r = dungeon.start(data.get("commander", ""), data.get("cards", {}), data.get("rounds", 3), data.get("games", 4))
                 if r.get("ok") and XMageBridge.spawner:     # a phone has room for one game at a time
                     bridge.stop()
+                    bridge.ask, bridge.paused = None, "Your game was closed so the Deck Dungeon can use the engine."
                 self._json(r)
             elif self.path == "/dungeon/stop":
                 self._json(dungeon.stop())

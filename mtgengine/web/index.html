@@ -115,9 +115,10 @@ async function poll(){
   try{const r=await (await fetch('/poll?since='+since)).json();if(window._gen===undefined)window._gen=r.gen;else if(r.gen!==window._gen){location.reload();return;}if(r.tally){let t=document.getElementById('tally');if(!t){t=document.createElement('span');t.id='tally';t.style.cssText='margin-left:auto;color:var(--dim);font-size:12px';document.querySelector('header').appendChild(t);}t.textContent=r.tally;}since=r.seq;
     let evs=r.events;if(since0===0&&evs.length>1){const ls=[...evs].reverse().find(x=>x.t==='state');evs=ls?[ls]:[];}since0=1;
     for(const e of evs){if(e.t==='state')queue.push(e);}
-    pendingAsk=r.ask; if(r.ended){queue.push(r.ended);} }catch(e){}
+    pendingAsk=r.ask; if(r.ended&&!endSeen){endSeen=true;queue.push(r.ended);} if(r.paused&&!endSeen){endSeen=true;queue=[];pausedPanel(r.paused);} }catch(e){}
   setTimeout(poll,250);}
-let paused=false,stepOnce=false;
+let paused=false,stepOnce=false,endSeen=false;
+function pausedPanel(why){over=true;$('status').textContent='Table closed for the Deck Dungeon';$('askbox').style.display='block';$('askh').textContent='The Dungeon is running';$('askp').textContent=why+' Watch its progress and results under Build a deck, Dungeon. Starting a new game stops it.';$('opts').innerHTML='';$('askbtn').innerHTML='<button class="go" id="seedg">Open the deck builder</button><button class="go alt" id="again">Stop the Dungeon and start a new game</button>';$('seedg').onclick=()=>$('buildbtn').click();$('again').onclick=async()=>{await fetch('/restart',{method:'POST',body:'{}'});location.reload();};}
 const delayFor=()=>Math.round(3000/(+$('speed').value));
 function updSpeed(){$('speedv').textContent=(delayFor()/1000).toFixed(1)+'s/step';}
 $('speed').oninput=updSpeed;updSpeed();
@@ -307,5 +308,5 @@ let idle=null;setInterval(()=>{if(pendingAsk&&$('askbox').style.display==='block
 $('concede').onclick=async()=>{if(confirm('Concede this game?'))await fetch('/concede',{method:'POST',body:'{}'});};
 poll();pump();
 </script>
-<script src="/learn.js"></script><script src="/coach.js"></script><script src="/play.js"></script><script src="/lesson.js"></script><script src="/decks.js"></script><script src="/fx.js"></script><script src="/build.js"></script><link rel="stylesheet" href="/mobile.css"><script src="/mobile.js"></script><script src="/sound.js"></script><script src="/auto.js"></script><script src="/story.js"></script><script src="/popups.js"></script><script src="/update.js"></script>
+<script src="/boot.js"></script><script src="/learn.js"></script><script src="/coach.js"></script><script src="/play.js"></script><script src="/lesson.js"></script><script src="/decks.js"></script><script src="/fx.js"></script><script src="/build.js"></script><link rel="stylesheet" href="/mobile.css"><script src="/mobile.js"></script><script src="/sound.js"></script><script src="/auto.js"></script><script src="/story.js"></script><script src="/popups.js"></script><script src="/update.js"></script>
 </body></html>

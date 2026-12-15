@@ -9,3 +9,4 @@ keystore.properties
 app/libs/
 app/src/main/assets/bridge/
 app/src/main/python/mtgengine/
+app/src/main/assets/web/

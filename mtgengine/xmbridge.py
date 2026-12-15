@@ -35,6 +35,7 @@ class XMageBridge:
         self.fetched = 0            # highest event seq the client has asked for
         self.last_poll = 0.0        # when the client last polled (backpressure only applies to a live viewer)
         self.stopped = False
+        self.paused = ""            # why the table was closed on purpose (the Dungeon on a phone)
         self.proc = None
         self.lock = threading.Lock()
         self.events: list[dict] = []
@@ -135,7 +136,7 @@ class XMageBridge:
                    and (self.base + len(self.events)) - self.fetched > self.max_ahead and ev.get("t") not in ("ask", "end")):
                 time.sleep(0.05)
         with self.lock:
-            if self.ended is None:
+            if self.ended is None and not self.stopped:     # a game we closed ourselves did not crash
                 self.ended = {"t": "end", "winner": "backend stopped", "stderr": self.stderr_tail}
 
     def poll(self, since: int):
@@ -145,7 +146,7 @@ class XMageBridge:
             start = max(0, since - self.base)
             evs = self.events[start:]
             return {"events": evs, "seq": self.base + len(self.events), "ask": self.ask,
-                    "ended": self.ended, "dropped": since < self.base}
+                    "ended": self.ended, "dropped": since < self.base, "paused": self.paused}
 
     def answer(self, ask_id: int, choice: list[int], auto: bool = False, optin: str = ""):
         with self.lock:

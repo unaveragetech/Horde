@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Horde</title>
+<style>html,body{margin:0;background:#10131a}</style></head><body>
+<script>window.HordeSplash = true;</script>
+<script src="boot.js"></script>
+<script src="update.js"></script>
+<script>
+/* The app starts its server while this page shows.  The update check runs alongside; if its window is open
+ * when the table is ready, we wait for the player to close it. */
+(() => {
+const stages = { unpack: [5, 45, 'Unpacking the card database…\nOnly the first start takes this long.'], python: [46, 52, 'Starting the game…'], server: [52, 57, 'Setting the table…'] };
+let seen = '', ready = 0;
+const tick = () => {
+  const error = HordeNative.startError();
+  if (error) return Boot.fail('Horde could not start.\n\n' + error);
+  const url = HordeNative.serverUrl(), s = HordeNative.startStage();
+  if (url) {
+    ready = ready || Date.now();
+    if (window.updBusy && updBusy()) Boot.stage(57, 57, 'Ready. The table opens when you close the update window.');
+    else if (window.updChecked || Date.now() - ready > 6000) return HordeNative.openTable();    // the check gets a few seconds to answer
+  } else if (s !== seen && stages[s]) { seen = s; Boot.stage(...stages[s]); }
+  setTimeout(tick, 300);
+};
+// a moment for the update check to open its window before we move on
+setTimeout(tick, 1200);
+})();
+</script>
+</body></html>

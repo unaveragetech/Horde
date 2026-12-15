@@ -60,10 +60,8 @@ async function loadSamples() {
     catch (e) { console.warn('sound', f, e); }
   });
   // music is streamed, not decoded: minutes of raw audio would be hundreds of MB on a phone
-  for (const [mood, f] of Object.entries(m.music || {})) {
-    try { samples.music[mood] = URL.createObjectURL(await (await get(f)).blob()); }
-    catch (e) { console.warn('sound', f, e); }
-  }
+  // several songs to a mood; each is fetched only when its turn comes
+  for (const [mood, files] of Object.entries(m.music || {})) samples.music[mood] = [].concat(files);
 }
 
 function out(o, node) {
@@ -224,16 +222,36 @@ const Music = {
   set(mood) {
     if (mood === this.mood) return;
     this.mood = mood;
-    if (this.loop) { const l = this.loop; l.g.gain.setTargetAtTime(0, ac.currentTime, 0.6); setTimeout(() => { l.el.pause(); l.g.disconnect(); }, 2500); this.loop = null; }
+    this.drop();
   },
+  drop() {
+    const l = this.loop; this.loop = null;
+    if (l) { l.g.gain.setTargetAtTime(0, ac.currentTime, 0.6); setTimeout(() => { l.el.pause(); l.g.disconnect(); }, 2500); }
+  },
+  /* each mood plays through its songs in a shuffled order, never the same one twice running */
+  queues: {}, last: {},
+  pick(mood) {
+    const all = samples.music[mood];
+    let q = this.queues[mood];
+    if (!q || !q.length) {
+      q = [...all].sort(() => Math.random() - 0.5);
+      if (q.length > 1 && q[0] === this.last[mood]) q.push(q.shift());
+      this.queues[mood] = q;
+    }
+    return (this.last[mood] = q.shift());
+  },
+  skip() { if (this.loop) this.drop(); },
   tick() {
     if (!ac || ac.state !== 'running' || !cfg.on || !cfg.music) { if (ac) this.next = ac.currentTime + 0.2; return; }
     const rec = samples.music[this.mood];
-    if (rec) {
+    if (rec && rec.length) {
       if (!this.loop) {
-        const el = new Audio(rec), g = ac.createGain(); el.loop = true;
+        const el = new Audio('/sounds/' + encodeURIComponent(this.pick(this.mood))), g = ac.createGain();
         g.gain.setValueAtTime(0, ac.currentTime); g.gain.setTargetAtTime(0.7, ac.currentTime, 0.8);
         ac.createMediaElementSource(el).connect(g); g.connect(bus.music); this.loop = { el, g };
+        const mine = this.loop, next = () => { if (this.loop === mine) this.drop(); };
+        el.onended = next;
+        el.onerror = next;
       }
       if (this.loop.el.paused) this.loop.el.play().catch(() => { });
       return;
@@ -427,6 +445,7 @@ panel.id = 'soundpanel';
 panel.innerHTML = `<div class="win"><div class="whead"><h2>Sound</h2><button class="go alt sm" id="spclose">Close</button></div>
 <label><input type="checkbox" id="spon"> Sound on</label>
 ${[['master', 'Overall'], ['sfx', 'Game effects'], ['music', 'Music'], ['ambience', 'Table ambience'], ['ui', 'Buttons and prompts']].map(([k, t]) => `<label class="sl"><span>${t}</span><input type="range" min="0" max="100" data-k="${k}"></label>`).join('')}
+<button class="go alt sm" id="snext">⏭ Next song</button>
 <p>Music follows the game: calm, tense in combat, urgent when you are at 10 life or less. Try any sound:</p>
 <div id="spboard">${Object.keys(CUES).map(k => `<button class="go alt sm" data-cue="${k}">${k}</button>`).join('')}</div></div>`;
 document.body.append(panel);
@@ -444,10 +463,11 @@ btn.onclick = () => {
 panel.querySelector('#spclose').onclick = () => { panel.style.display = 'none'; };
 panel.onclick = e => {
   if (e.target === panel) panel.style.display = 'none';
+  if (e.target.id === 'snext') Music.skip();
   const c = e.target.closest('[data-cue]'); if (c) { recent.clear(); play(c.dataset.cue, { at: 0.05 }, { col: 'WUBRG'[Math.floor(Math.random() * 5)] }); }
 };
 panel.querySelector('#spon').onchange = e => { cfg.on = e.target.checked; label(); volumes(); save(); };
 panel.querySelectorAll('[data-k]').forEach(i => { i.oninput = () => { cfg[i.dataset.k] = i.value / 100; volumes(); save(); }; });
 
-window.Sound = { play, cfg, cues: Object.keys(CUES), played, after, get context() { return ac; }, get output() { return bus.master; }, get mood() { return Music.mood; }, CUES, samples, get music() { return Music.loop; } };
+window.Sound = { nextSong: () => Music.skip(), play, cfg, cues: Object.keys(CUES), played, after, get context() { return ac; }, get output() { return bus.master; }, get mood() { return Music.mood; }, CUES, samples, get music() { return Music.loop; } };
 })();

@@ -72,6 +72,11 @@ def jars():
 
 
 def assets():
+    web = APP / "src" / "main" / "assets" / "web"     # the loading screen shows before the server is up
+    shutil.rmtree(web, ignore_errors=True)
+    web.mkdir(parents=True)
+    for name in ("splash.html", "boot.js", "update.js", "apkship_update.js"):
+        shutil.copy2(ROOT / "mtgengine" / "web" / name, web / name)
     out = APP / "src" / "main" / "assets" / "bridge"
     shutil.rmtree(out, ignore_errors=True)
     (out / "decks").mkdir(parents=True)

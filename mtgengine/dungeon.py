@@ -22,6 +22,7 @@ from .xmbridge import BRIDGE, XMageBridge
 
 US = "AI1"
 GAME_LIMIT = 6 * 60      # seconds before a stuck or endless game is called on life totals
+PHONE_LIMIT = 20 * 60    # a phone thinks several times slower
 _job = None
 _lock = threading.Lock()
 
@@ -59,7 +60,7 @@ def play(paths: list[str], first: int, slot: int, stop: threading.Event) -> dict
     b.start()
     start = time.time()
     try:
-        while b.ended is None and time.time() - start < GAME_LIMIT and not stop.is_set():
+        while b.ended is None and time.time() - start < (PHONE_LIMIT if XMageBridge.spawner else GAME_LIMIT) and not stop.is_set():
             time.sleep(0.5)
     finally:
         b.stop()
